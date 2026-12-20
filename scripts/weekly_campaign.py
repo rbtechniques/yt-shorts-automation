@@ -34,6 +34,22 @@ def is_active(cfg: dict[str, Any]) -> tuple[bool, str]:
     return True, f"active ({len(runs)}/{max_u} uploaded)"
 
 
+def _matches_topic_focus(story: dict[str, Any], focus: dict[str, Any]) -> bool:
+    keywords = [str(k).strip().lower() for k in focus.get("keywords", []) if str(k).strip()]
+    if not keywords:
+        return False
+    haystack = " ".join([
+        str(story.get("id", "")),
+        str(story.get("topic", "")),
+        str(story.get("issue", "")),
+        str(story.get("title", "")),
+        str(story.get("hook_banner", "")),
+        str(story.get("shock_tag", "")),
+        " ".join(str(h) for h in story.get("hashtags", [])),
+    ]).lower()
+    return any(kw in haystack for kw in keywords)
+
+
 def pick_next_story(cfg: dict[str, Any]) -> dict[str, Any]:
     active, reason = is_active(cfg)
     if not active:
@@ -47,8 +63,14 @@ def pick_next_story(cfg: dict[str, Any]) -> dict[str, Any]:
         if r.get("story_id"):
             used.add(r["story_id"])
 
-    # Alternate Marvel / DC based on last run
     runs = cfg.get("runs", [])
+    focus = cfg.get("topic_focus") or {}
+    focus_name = focus.get("name")
+    focus_keywords = focus.get("keywords") or []
+    use_alternation = bool(focus.get("universe_alternation", True))
+    priority_only = bool(focus.get("priority_only", False))
+
+    # Alternate Marvel / DC based on last run when enabled
     last_univ = (runs[-1].get("universe", "").lower() if runs else "")
     want_univ = "dc" if last_univ == "marvel" else "marvel"
 
@@ -65,6 +87,37 @@ def pick_next_story(cfg: dict[str, Any]) -> dict[str, Any]:
             s = json.loads(p.read_text(encoding="utf-8"))
             if s.get("id") and s["id"] not in used:
                 candidates.append((str(p), s))
+
+    if focus_keywords:
+        focused = [c for c in candidates if _matches_topic_focus(c[1], focus)]
+    else:
+        focused = []
+
+    if focused:
+        if use_alternation:
+            preferred = [c for c in focused if c[1].get("universe", "").lower() == want_univ]
+            chosen_path, chosen = preferred[0] if preferred else focused[0]
+        else:
+            chosen_path, chosen = focused[0]
+        return {
+            "status": "ready",
+            "story_id": chosen["id"],
+            "universe": chosen.get("universe"),
+            "issue": chosen.get("issue"),
+            "topic_focus": focus_name,
+            "focus_remaining": len(focused),
+            "story_json_path": None if chosen_path == str(STORIES_CONFIG) else chosen_path,
+            "runs_completed": len(runs),
+            "max_uploads": int(cfg.get("max_uploads", 21)),
+        }
+
+    if focus_keywords and priority_only:
+        return {
+            "status": "need_new_story",
+            "reason": f"All preset {focus_name or 'topic_focus'} stories used; generate a new {focus_name or 'focused'} story JSON in work/",
+            "topic_focus": focus_name,
+            "want_universe": "marvel",
+        }
 
     if not candidates:
         return {"status": "need_new_story", "reason": "All preset stories used; generate a new Marvel/DC story JSON in work/", "want_universe": want_univ}
