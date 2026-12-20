@@ -10,6 +10,9 @@
     "name": "Avengers: Secret Wars",
     "priority_only": true,
     "universe_alternation": false,
+    "ratio_focus": 6,
+    "ratio_other": 1,
+    "other_universe": "DC",
     "keywords": [
       "secret wars",
       "secret-wars",

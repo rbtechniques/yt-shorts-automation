@@ -46,8 +46,50 @@ def _matches_topic_focus(story: dict[str, Any], focus: dict[str, Any]) -> bool:
         str(story.get("hook_banner", "")),
         str(story.get("shock_tag", "")),
         " ".join(str(h) for h in story.get("hashtags", [])),
+        " ".join(str(t) for t in story.get("tags", [])),
     ]).lower()
     return any(kw in haystack for kw in keywords)
+
+
+def _load_all_stories() -> list[tuple[str, dict[str, Any]]]:
+    items: list[tuple[str, dict[str, Any]]] = []
+    if STORIES_CONFIG.exists():
+        for s in json.loads(STORIES_CONFIG.read_text(encoding="utf-8")).get("stories", []):
+            if s.get("id"):
+                items.append((str(STORIES_CONFIG), s))
+    if BATCH_STORIES_DIR.exists():
+        for p in sorted(BATCH_STORIES_DIR.glob("*.json")):
+            if p.name.endswith("_meta.json"):
+                continue
+            s = json.loads(p.read_text(encoding="utf-8"))
+            if s.get("id"):
+                items.append((str(p), s))
+    return items
+
+
+def _count_consecutive_focus_runs(
+    runs: list[dict[str, Any]],
+    focus: dict[str, Any],
+    stories_by_id: dict[str, dict[str, Any]],
+) -> int:
+    focus_name = str(focus.get("name", "")).strip()
+    count = 0
+    for r in reversed(runs):
+        run_topic = r.get("topic_focus")
+        if run_topic is not None:
+            is_focus = bool(focus_name and str(run_topic).strip() == focus_name)
+        else:
+            sid = r.get("story_id", "")
+            story = stories_by_id.get(sid)
+            if story is not None:
+                is_focus = _matches_topic_focus(story, focus)
+            else:
+                is_focus = _matches_topic_focus({"id": sid}, focus)
+        if is_focus:
+            count += 1
+        else:
+            break
+    return count
 
 
 def pick_next_story(cfg: dict[str, Any]) -> dict[str, Any]:
@@ -69,29 +111,57 @@ def pick_next_story(cfg: dict[str, Any]) -> dict[str, Any]:
     focus_keywords = focus.get("keywords") or []
     use_alternation = bool(focus.get("universe_alternation", True))
     priority_only = bool(focus.get("priority_only", False))
+    ratio_focus = int(focus.get("ratio_focus") or 0)
+    ratio_other = int(focus.get("ratio_other") or 0)
+    other_univ = str(focus.get("other_universe") or "DC").strip().lower()
 
     # Alternate Marvel / DC based on last run when enabled
     last_univ = (runs[-1].get("universe", "").lower() if runs else "")
     want_univ = "dc" if last_univ == "marvel" else "marvel"
 
-    candidates: list[tuple[str, dict[str, Any]]] = []
-    if STORIES_CONFIG.exists():
-        for s in json.loads(STORIES_CONFIG.read_text(encoding="utf-8")).get("stories", []):
-            if s.get("id") not in used:
-                candidates.append((str(STORIES_CONFIG), s))
-
-    if BATCH_STORIES_DIR.exists():
-        for p in sorted(BATCH_STORIES_DIR.glob("*.json")):
-            if p.name.endswith("_meta.json"):
-                continue
-            s = json.loads(p.read_text(encoding="utf-8"))
-            if s.get("id") and s["id"] not in used:
-                candidates.append((str(p), s))
+    all_stories = _load_all_stories()
+    stories_by_id = {s["id"]: s for _, s in all_stories}
+    candidates = [(path, s) for path, s in all_stories if s.get("id") not in used]
 
     if focus_keywords:
         focused = [c for c in candidates if _matches_topic_focus(c[1], focus)]
+        other = [c for c in candidates if not _matches_topic_focus(c[1], focus)]
+        consecutive_focus = _count_consecutive_focus_runs(runs, focus, stories_by_id)
     else:
         focused = []
+        other = candidates
+        consecutive_focus = 0
+
+    mix_enabled = bool(focus_keywords and ratio_focus > 0 and ratio_other > 0)
+    mix_label = f"{ratio_focus}:{ratio_other}" if mix_enabled else None
+
+    if mix_enabled and consecutive_focus >= ratio_focus:
+        other_pref = [c for c in other if c[1].get("universe", "").lower() == other_univ]
+        if other_pref or other:
+            chosen_path, chosen = other_pref[0] if other_pref else other[0]
+            return {
+                "status": "ready",
+                "story_id": chosen["id"],
+                "universe": chosen.get("universe"),
+                "issue": chosen.get("issue"),
+                "topic_focus": None,
+                "slot_type": "other",
+                "mix_ratio": mix_label,
+                "consecutive_focus": consecutive_focus,
+                "focus_remaining": len(focused),
+                "other_remaining": len(other_pref) if other_pref else len(other),
+                "story_json_path": None if chosen_path == str(STORIES_CONFIG) else chosen_path,
+                "runs_completed": len(runs),
+                "max_uploads": int(cfg.get("max_uploads", 21)),
+            }
+        return {
+            "status": "need_new_story",
+            "reason": f"Mix slot due for {other_univ.upper()} ({mix_label} cycle after {consecutive_focus} {focus_name} shorts), but no unused {other_univ.upper()} preset stories remain.",
+            "topic_focus": None,
+            "slot_type": "other",
+            "mix_ratio": mix_label,
+            "want_universe": other_univ,
+        }
 
     if focused:
         if use_alternation:
@@ -99,23 +169,31 @@ def pick_next_story(cfg: dict[str, Any]) -> dict[str, Any]:
             chosen_path, chosen = preferred[0] if preferred else focused[0]
         else:
             chosen_path, chosen = focused[0]
-        return {
+        out: dict[str, Any] = {
             "status": "ready",
             "story_id": chosen["id"],
             "universe": chosen.get("universe"),
             "issue": chosen.get("issue"),
             "topic_focus": focus_name,
+            "slot_type": "focus",
             "focus_remaining": len(focused),
             "story_json_path": None if chosen_path == str(STORIES_CONFIG) else chosen_path,
             "runs_completed": len(runs),
             "max_uploads": int(cfg.get("max_uploads", 21)),
         }
+        if mix_enabled:
+            out["mix_ratio"] = mix_label
+            out["consecutive_focus"] = consecutive_focus
+            out["next_other_in"] = max(0, ratio_focus - consecutive_focus)
+        return out
 
     if focus_keywords and priority_only:
         return {
             "status": "need_new_story",
             "reason": f"All preset {focus_name or 'topic_focus'} stories used; generate a new {focus_name or 'focused'} story JSON in work/",
             "topic_focus": focus_name,
+            "slot_type": "focus",
+            "mix_ratio": mix_label,
             "want_universe": "marvel",
         }
 
@@ -143,10 +221,20 @@ def record_upload(cfg: dict[str, Any], meta_path: Path) -> dict[str, Any]:
     up = meta.get("upload", {})
     if up.get("status") != "uploaded":
         raise RuntimeError(f"Cannot record non-uploaded meta: {meta_path}")
+    focus = cfg.get("topic_focus") or {}
+    stories_by_id = {s["id"]: s for _, s in _load_all_stories()}
+    probe = dict(stories_by_id.get(meta["story_id"], {}))
+    probe.setdefault("id", meta["story_id"])
+    probe.setdefault("issue", meta.get("issue", ""))
+    probe.setdefault("title", meta.get("title", ""))
+    probe.setdefault("tags", meta.get("tags", []))
+    matched_topic = focus.get("name") if (focus.get("keywords") and _matches_topic_focus(probe, focus)) else None
+
     entry = {
         "job_id": meta["job_id"],
         "story_id": meta["story_id"],
         "universe": meta.get("universe"),
+        "topic_focus": matched_topic,
         "video_id": up.get("video_id"),
         "shorts_url": up.get("shorts_url"),
         "uploaded_at": up.get("uploaded_at"),
