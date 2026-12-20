@@ -24,14 +24,18 @@ def is_active(cfg: dict[str, Any]) -> tuple[bool, str]:
     if not cfg.get("enabled", True):
         return False, "campaign disabled"
     runs = cfg.get("runs", [])
-    max_u = int(cfg.get("max_uploads", 21))
-    if len(runs) >= max_u:
-        return False, f"reached max_uploads ({len(runs)}/{max_u})"
-    now = datetime.now().astimezone()
-    end_at = datetime.fromisoformat(cfg["end_at"])
-    if now > end_at:
-        return False, f"past end_at ({cfg['end_at']})"
-    return True, f"active ({len(runs)}/{max_u} uploaded)"
+    max_u = cfg.get("max_uploads")
+    if max_u is not None and int(max_u) > 0 and len(runs) >= int(max_u):
+        return False, f"reached max_uploads ({len(runs)}/{int(max_u)})"
+    end_at_raw = cfg.get("end_at")
+    if end_at_raw:
+        now = datetime.now().astimezone()
+        end_at = datetime.fromisoformat(end_at_raw)
+        if now > end_at:
+            return False, f"past end_at ({end_at_raw})"
+    if max_u is not None and int(max_u) > 0:
+        return True, f"active ({len(runs)}/{int(max_u)} uploaded)"
+    return True, f"active ({len(runs)} uploaded, continuous)"
 
 
 def _matches_topic_focus(story: dict[str, Any], focus: dict[str, Any]) -> bool:
@@ -152,7 +156,7 @@ def pick_next_story(cfg: dict[str, Any]) -> dict[str, Any]:
                 "other_remaining": len(other_pref) if other_pref else len(other),
                 "story_json_path": None if chosen_path == str(STORIES_CONFIG) else chosen_path,
                 "runs_completed": len(runs),
-                "max_uploads": int(cfg.get("max_uploads", 21)),
+                "max_uploads": None if cfg.get("max_uploads") is None else int(cfg["max_uploads"]),
             }
         return {
             "status": "need_new_story",
@@ -179,7 +183,7 @@ def pick_next_story(cfg: dict[str, Any]) -> dict[str, Any]:
             "focus_remaining": len(focused),
             "story_json_path": None if chosen_path == str(STORIES_CONFIG) else chosen_path,
             "runs_completed": len(runs),
-            "max_uploads": int(cfg.get("max_uploads", 21)),
+            "max_uploads": None if cfg.get("max_uploads") is None else int(cfg["max_uploads"]),
         }
         if mix_enabled:
             out["mix_ratio"] = mix_label
@@ -212,7 +216,7 @@ def pick_next_story(cfg: dict[str, Any]) -> dict[str, Any]:
         "issue": chosen.get("issue"),
         "story_json_path": None if chosen_path == str(STORIES_CONFIG) else chosen_path,
         "runs_completed": len(runs),
-        "max_uploads": int(cfg.get("max_uploads", 21)),
+        "max_uploads": None if cfg.get("max_uploads") is None else int(cfg["max_uploads"]),
     }
 
 
@@ -263,8 +267,9 @@ def main() -> None:
             "campaign_id": cfg.get("campaign_id"),
             "active": active,
             "status": reason,
+            "continuous": cfg.get("max_uploads") is None and not cfg.get("end_at"),
             "runs_completed": len(cfg.get("runs", [])),
-            "max_uploads": cfg.get("max_uploads", 21),
+            "max_uploads": cfg.get("max_uploads"),
             "end_at": cfg.get("end_at"),
         }, indent=2))
 

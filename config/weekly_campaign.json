@@ -3,9 +3,9 @@
   "enabled": true,
   "timezone": "Asia/Kolkata",
   "start_at": "2026-12-14T19:00:00+05:30",
-  "end_at": "2026-12-21T23:59:59+05:30",
+  "end_at": null,
   "slots_per_day": 3,
-  "max_uploads": 21,
+  "max_uploads": null,
   "topic_focus": {
     "name": "Avengers: Secret Wars",
     "priority_only": true,
