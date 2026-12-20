@@ -1,0 +1,22 @@
+{
+  "id": "spiderman-civil-war-unmasking",
+  "universe": "Marvel",
+  "issue": "Civil War #2",
+  "voice": "am_michael",
+  "hook_banner": "SPIDER-MAN UNMASKED ON LIVE TV?!",
+  "shock_tag": "*CIVIL WAR*",
+  "redacted_hook": false,
+  "cover_style": "shock_banner",
+  "youtube_query": "Civil War Spider-Man unmasks himself Comicstorian",
+  "hook_keywords": ["unmask", "peter parker", "press", "live", "tony stark", "identity"],
+  "backstory_keywords": ["registration", "iron spider", "captain america", "aunt may", "secret", "stamford"],
+  "script": {
+    "hook": "Did Spider-Man really step up to a live press conference and pull off his mask in front of the whole world?!",
+    "backstory": "To see the worst mistake Tony Stark ever talked Peter Parker into, rewind to Marvel's Civil War. After the Superhero Registration Act divided the Avengers, Iron Man convinced Spider-Man to set an example by giving up his lifelong secret.",
+    "climax": "Surrounded by flashing cameras with Mary Jane and Aunt May watching backstage, Peter took a deep breath, peeled off his mask on live television, and said: my name is Peter Parker, and I've been Spider-Man since I was fifteen. Within days, Kingpin put a sniper hit on his entire family.",
+    "loop_cta": "Was unmasking on live TV Spider-Man's biggest mistake ever? Drop yes or no below—because—"
+  },
+  "title": "The Biggest Mistake Spider-Man Ever Made... 🕷️ #shorts #marvel",
+  "hashtags": ["#marvel", "#spiderman", "#civilwar", "#ironman", "#comics", "#shorts"],
+  "pinned_comment": "J. Jonah Jameson literally fainting in the background when Peter unmasked on live TV was priceless 🕷️ Agree? 👇"
+}

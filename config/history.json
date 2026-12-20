@@ -1,0 +1,41 @@
+{
+  "used_video_ids": [
+    "CyZTAkbEMAI",
+    "rpIuoxMSFeQ",
+    "OLXCJgRwmQg",
+    "j5FZTcqkqT4",
+    "D0jj4AMJFMQ",
+    "bZPQgSxGKW4",
+    "zE53G1BMpiE",
+    "0mNw1-orDG0",
+    "0CFBUSHzENI",
+    "1Cn0hupwDh0",
+    "MAG1LoaYVFI",
+    "CL2mUeIW1uM",
+    "qmqj10O7F8A",
+    "u0Z7EPh8oLU",
+    "gQEy82pzc_A"
+  ],
+  "jobs": [
+    {
+      "job_id": "20261209_135430_mrbeast-spacex-chaos",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261209_135430_mrbeast-spacex-chaos.mp4",
+      "preset": "mrbeast-spacex-chaos"
+    },
+    {
+      "job_id": "20261209_181851_speed-ronaldo-chaos",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261209_181851_speed-ronaldo-chaos.mp4",
+      "preset": "speed-ronaldo-chaos"
+    },
+    {
+      "job_id": "20261210_234709_gordon-ramsay-disaster",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261210_234709_gordon-ramsay-disaster.mp4",
+      "preset": "gordon-ramsay-disaster"
+    },
+    {
+      "job_id": "20261211_213138_kai-cenat-room-explosion",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261211_213138_kai-cenat-room-explosion.mp4",
+      "preset": "kai-cenat-room-explosion"
+    }
+  ]
+}

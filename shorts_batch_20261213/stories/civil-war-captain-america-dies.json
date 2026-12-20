@@ -1,0 +1,23 @@
+{
+  "id": "civil-war-captain-america-dies",
+  "universe": "Marvel",
+  "issue": "Captain America #25 (2007)",
+  "voice": "am_michael",
+  "hook_banner": "CAPTAIN AMERICA ASSASSINATED ON STEPS?!",
+  "shock_tag": "*DEATH OF CAP*",
+  "redacted_hook": true,
+  "cover_style": "shock_banner",
+  "youtube_query": "Death of Captain America Civil War Comicstorian",
+  "youtube_url": "https://www.youtube.com/watch?v=sBKZRC8GVCQ",
+  "hook_keywords": ["courthouse", "sniper", "sharon", "shot", "steps", "dead"],
+  "backstory_keywords": ["civil war", "surrender", "iron man", "crossbones", "red skull", "shield"],
+  "script": {
+    "hook": "Wait—did Marvel really assassinate Captain America on the courthouse steps right after Civil War ended?!",
+    "backstory": "To see the shock ending that made national news in 2007, watch Steve Rogers finally surrender to Iron Man's side—realizing the Avengers' war was tearing New York apart and injuring innocent civilians.",
+    "climax": "Handcuffed and walking into federal court, Captain America pushed a guard out of the way when Crossbones fired a sniper shot into his shoulder. Moments later in the chaos, a mind-controlled Sharon Carter pressed a pistol straight against Steve's ribs and fired three fatal rounds.",
+    "loop_cta": "Did Captain America make the right call surrendering at the end of Civil War? Comment below—because—"
+  },
+  "title": "The Shocking Day Captain America Was Assassinated... 🛡️ #shorts #marvel",
+  "hashtags": ["#marvel", "#captainamerica", "#civilwar", "#steverogers", "#comics", "#shorts"],
+  "pinned_comment": "After surviving Hydra and Thanos, Steve Rogers dying on courthouse steps while handcuffed stunned everyone 🛡️ Agree? 👇"
+}

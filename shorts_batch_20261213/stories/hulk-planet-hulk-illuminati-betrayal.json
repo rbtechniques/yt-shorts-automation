@@ -1,0 +1,22 @@
+{
+  "id": "hulk-planet-hulk-illuminati-betrayal",
+  "universe": "Marvel",
+  "issue": "Incredible Hulk #92 (Planet Hulk)",
+  "voice": "am_michael",
+  "hook_banner": "THE AVENGERS BETRAYED THE HULK?!",
+  "shock_tag": "*PLANET HULK*",
+  "redacted_hook": false,
+  "cover_style": "shock_banner",
+  "youtube_query": "Planet Hulk Illuminati betrayal Comicstorian",
+  "hook_keywords": ["shuttle", "sakaar", "illuminati", "tony stark", "space", "betrayed"],
+  "backstory_keywords": ["las vegas", "doctor strange", "black bolt", "reed richards", "hologram", "exile"],
+  "script": {
+    "hook": "Wait—did Iron Man, Doctor Strange, and Mister Fantastic really trick the Hulk onto a rocket and shoot him off Earth?!",
+    "backstory": "To see the betrayal that started World War Hulk, rewind to Incredible Hulk ninety-two. Deciding Bruce Banner was too dangerous after a rampage in Las Vegas, Earth's secret Illuminati sent Hulk into orbit to disarm a rogue satellite.",
+    "climax": "The moment Hulk stepped inside the shuttle, the hatch slammed shut and locked him in. A pre-recorded hologram of Tony Stark, Reed Richards, Black Bolt, and Strange calmly apologized as the rocket blasted him toward a distant planet—sparking a rage that would soon burn New York to the ground.",
+    "loop_cta": "Were the Illuminati right to exile Hulk, or did they deserve World War Hulk? Comment below—because—"
+  },
+  "title": "The Betrayal That Triggered World War Hulk... 💚 #shorts #marvel",
+  "hashtags": ["#marvel", "#hulk", "#planethulk", "#illuminati", "#ironman", "#shorts"],
+  "pinned_comment": "Shooting Hulk into deep space with a pre-recorded apology video was the worst decision Marvel's Illuminati ever made 💚 Thoughts? 👇"
+}

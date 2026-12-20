@@ -1,0 +1,22 @@
+{
+  "id": "green-goblin-kills-gwen-stacy",
+  "universe": "Marvel",
+  "issue": "Amazing Spider-Man #121",
+  "voice": "am_michael",
+  "hook_banner": "SPIDER-MAN ACCIDENTALLY KILLED GWEN?!",
+  "shock_tag": "*SNAP*",
+  "redacted_hook": true,
+  "cover_style": "shock_banner",
+  "youtube_query": "The Night Gwen Stacy Died Amazing Spider-Man 121 Comicstorian",
+  "hook_keywords": ["bridge", "snap", "gwen", "web", "neck", "goblin"],
+  "backstory_keywords": ["norman osborn", "peter parker", "glider", "fall", "harry", "memory"],
+  "script": {
+    "hook": "Wait—did Spider-Man's own web-line actually cause the tragic snap that killed Gwen Stacy?!",
+    "backstory": "To understand the single issue that ended the Silver Age of comics forever, rewind to Norman Osborn remembering Peter Parker's secret identity—and kidnapping Peter's girlfriend Gwen Stacy straight to the top of the George Washington Bridge.",
+    "climax": "Green Goblin knocked Gwen unconscious and tossed her off the towering span. Spider-Man dove desperately and fired a single web-line that caught her ankle inches above the river—only for one horrifying little word to appear beside her neck: SNAP.",
+    "loop_cta": "Is Gwen Stacy's death still the saddest page in Marvel history? Comment yes or no below—because—"
+  },
+  "title": "The Tragic Truth About How Gwen Stacy Actually Died... 💔 #shorts #marvel",
+  "hashtags": ["#marvel", "#spiderman", "#gwenstacy", "#greengoblin", "#comics", "#shorts"],
+  "pinned_comment": "That tiny 'SNAP' sound effect next to Gwen's neck changed comic book history forever 💔 Agree? 👇"
+}

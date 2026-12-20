@@ -1,0 +1,22 @@
+{
+  "id": "batman-arkham-asylum-serious-house",
+  "universe": "DC",
+  "issue": "Arkham Asylum: A Serious House on Serious Earth",
+  "voice": "am_michael",
+  "hook_banner": "WHY BATMAN BELONGS IN ARKHAM?!",
+  "shock_tag": "*SERIOUS HOUSE*",
+  "redacted_hook": false,
+  "cover_style": "shock_banner",
+  "youtube_query": "Arkham Asylum Serious House on Serious Earth Comicstorian",
+  "hook_keywords": ["arkham", "two-face", "coin", "joker", "madness", "asylum"],
+  "backstory_keywords": ["amadeus arkham", "april fools", "hostages", "grant morrison", "dave mckean", "scarecrow"],
+  "script": {
+    "hook": "Wait—what happened the night the Joker forced Batman to stay locked inside Arkham Asylum with every single villain?!",
+    "backstory": "To see the psychological masterpiece that inspired the Arkham games, look at A Serious House on Serious Earth. On April Fools' Day, Joker took over Arkham Asylum and threatened to execute hostages unless Batman walked through the front gates alone.",
+    "climax": "Stalked through painted nightmares by Croc, Scarecrow, and Two-Face, Bruce realized the asylum was built as a mirror for his own fractured mind. At the end, Two-Face flipped his coin to decide Batman's execution—and secretly lied about the result just to let Bruce walk back out alive.",
+    "loop_cta": "Is Batman actually just as broken as the villains in Arkham? Drop your take below—because—"
+  },
+  "title": "The Night Arkham Asylum Nearly Broke Batman's Mind... 🧠 #shorts #dccomics",
+  "hashtags": ["#dccomics", "#batman", "#arkhamasylum", "#joker", "#comics", "#shorts"],
+  "pinned_comment": "Two-Face secretly flipping his coin, seeing Batman's death, and lying to spare him anyway is peak writing 🧠 Agree? 👇"
+}

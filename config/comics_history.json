@@ -1,0 +1,836 @@
+{
+  "used_story_ids": [
+    "injustice-superman-joker-heart",
+    "spiderman-mark-of-kaine-face",
+    "batman-who-laughs-origin",
+    "spiderman-kingpin-prison-beatdown",
+    "flash-reverse-flash-petty",
+    "wolverine-hulk-eats-him",
+    "superman-one-million-or-darkseid-batman",
+    "doctor-doom-rips-thanos-spine",
+    "ironman-thor-post-civil-war",
+    "bane-breaks-batman-knightfall",
+    "batman-killing-joke-ending",
+    "dark-knight-returns-batman-beats-superman",
+    "aquaman-cuts-own-hand-off",
+    "blackest-night-nekron-lanterns",
+    "captain-america-hail-hydra",
+    "daredevil-born-again-kingpin",
+    "deadpool-kills-marvel-universe",
+    "flash-flashpoint-letter-batman",
+    "flashpoint-batman-thomas-wayne",
+    "ghost-rider-penance-stare-galactus",
+    "green-lantern-emerald-twilight",
+    "hulk-breaks-world-black-bolt",
+    "infinity-gauntlet-cap-stands-alone",
+    "injustice-nightwing-killed-by-damian",
+    "batman-beats-reverse-flash-button",
+    "cyclops-kills-professor-x",
+    "flash-outruns-instant-teleportation",
+    "jason-todd-crowbar-joker",
+    "batman-vampire-red-rain",
+    "joker-cuts-off-own-face",
+    "justice-league-tower-of-babel",
+    "batman-zur-en-arrh-failsafe",
+    "deadpool-saves-girl-on-roof",
+    "doom-becomes-sorcerer-supreme",
+    "knull-rips-sentry-in-half",
+    "darkseid-war-batman-mobius-chair",
+    "magneto-rips-adamantium-wolverine",
+    "moon-knight-cuts-bushman-face",
+    "batman-court-of-owls-labyrinth",
+    "injustice-flash-vs-superman-chess",
+    "lex-luthor-cures-sister-takes-it-back",
+    "old-man-logan-mysterio-xmen",
+    "batman-year-one-dinner-party",
+    "iron-man-superior-iron-man-daredevil",
+    "punisher-kills-marvel-universe",
+    "red-hood-ultimatum-batman",
+    "avengers-disassembled-scarlet-witch",
+    "batman-white-knight-jack-napier",
+    "green-goblin-kills-gwen-stacy",
+    "scarlet-witch-no-more-mutants",
+    "batman-hush-identity-reveal",
+    "sentry-rips-ares-in-half",
+    "silver-surfer-worthy-mjolnir",
+    "spiderman-kills-kingpin-what-if",
+    "flash-barry-allen-sacrifice-crisis",
+    "joker-emperor-joker-tortures-batman",
+    "spiderman-kravens-last-hunt",
+    "spiderman-last-stand-dies-saving-aunt-may",
+    "dc-dceased-zombie-superman",
+    "injustice-alfred-beats-up-superman",
+    "marvel-zombies-spiderman-eats-mj",
+    "spiderman-lifts-master-planner-machinery",
+    "batman-joker-tunnel-dark-knight-returns",
+    "hulk-planet-hulk-illuminati-betrayal",
+    "spiderman-one-more-day-mephisto",
+    "batman-three-jokers-ending",
+    "captain-america-lifts-mjolnir-fear-itself",
+    "ghost-rider-penance-stare-punisher",
+    "injustice-green-arrow-killed-by-superman",
+    "doctor-doom-steals-silver-surfer-power",
+    "justice-league-batman-steals-lantern-ring",
+    "nightwing-batman-reborn-dick-grayson",
+    "spiderman-symbiote-first-awakening",
+    "batman-long-halloween-two-face-origin",
+    "spiderman-civil-war-unmasking",
+    "spiderman-vs-firelord",
+    "spiderman-vs-juggernaut-concrete",
+    "batman-arkham-asylum-serious-house",
+    "batman-no-mans-land-gordon-joker",
+    "iron-man-hulkbuster-world-war-hulk",
+    "forever-evil-luthor-kills-nightwing",
+    "thanos-wins-hulk-pet-cosmic-ghost-rider",
+    "death-of-superman-doomsday",
+    "superior-spiderman-scorpion-jaw",
+    "deathstroke-solos-justice-league",
+    "thor-gorr-17-days-torture",
+    "civil-war-captain-america-dies",
+    "batman-endgame-joker-death",
+    "spiderman-vs-morlun-the-other",
+    "injustice-black-canary-vs-superman",
+    "superior-spiderman-jaw-punch",
+    "superboy-prime-punches-reality",
+    "thanos-imperative-nova-star-lord",
+    "superman-all-star-regan-roof",
+    "thanos-snap-infinity-gauntlet",
+    "superman-death-of-supergirl-crisis",
+    "thanos-wins-ghost-rider-baby-thanos",
+    "superman-executes-zod-pocket-universe",
+    "superman-for-the-man-who-has-everything"
+  ],
+  "used_video_ids": [
+    "B2ami-kw5Yk",
+    "FrgJjK4fvo4",
+    "-ZkQv9Llyl4",
+    "v-_kwJSPhO8",
+    "Z6MmsB6Dxuw",
+    "Bym2xLEDR5s",
+    "-srIN4X3ta4",
+    "FZgRMuyEj4A",
+    "1HCs3YsFfTk",
+    "n1kGvBnJ_io",
+    "vsVC-Gt_gas",
+    "wnZUyAnnt3w",
+    "YOJaOfHXtBQ",
+    "tmS-fUKlJKY",
+    "sBKZRC8GVCQ",
+    "BBQsCTtfMKY",
+    "cL8keDfuDbY",
+    "DlcHkmSsoMg",
+    "2N4k7jSiNkk",
+    "dZjX7xfVpqo",
+    "iugoUTxEdhI",
+    "v7Mt94008GI",
+    "IyewkHLO2dI",
+    "0PsyUhDgLhI",
+    "ThUU7Mhm614",
+    "Svag_l1Y8zw",
+    "venPRvijAGE",
+    "zj8ct82awXA",
+    "Y1yZcom_Rtc",
+    "s-q8GAoswcY",
+    "B2iqAcTGF-c",
+    "cgGolos_2m4",
+    "cTl0y46u1SA",
+    "pgQc85yF0JY",
+    "uNjpIlR_uLs",
+    "j87i2ODMsNs",
+    "BZ5ENCn1ijs",
+    "OEwBIGty6eY",
+    "k_3fUHBtEK0",
+    "djDgz8JGV6A",
+    "CyuJ9zU9MTE",
+    "4-r0eEeEE5k",
+    "bkgH2Fel9WI",
+    "6iTmxEYuh2k",
+    "-uFIsaHr2ys",
+    "qlf_Jw6k17g",
+    "Dywyv7EH9hw",
+    "cBDAY8FL5yQ",
+    "P8eOatCI_Sc",
+    "5Imu75xNR1g",
+    "_fso9O2vylw",
+    "CeyoqWeIN9k",
+    "7E5ODoeE2mk",
+    "sMkElhziCSY",
+    "fObDFeOovg4",
+    "VUPkT0xF2ag",
+    "HUIrGfh16Sc",
+    "H__KqhIU0VY",
+    "THZuTrx5Hys",
+    "pN34biEpIWQ",
+    "3sHYIomxpR0",
+    "D6KWXtV6P0g",
+    "nt1I6eRuPtM",
+    "xRE5WcJj-qA",
+    "SYNjo8WlOmI",
+    "Bg62FgaKEgc",
+    "2YwDxxNRTCc",
+    "aRqHYlk8XXY",
+    "yfjQdFxaNcE",
+    "PppqpubWkHs",
+    "Tjf0qe_-vzY",
+    "cNb9qpRdXUQ",
+    "ueCG29Y6EyU",
+    "V0dowmBeWDA",
+    "RLIO8tIFgpg",
+    "OqnxHoLqNR4",
+    "v_qXznKUI1M",
+    "a36V6oni9Mw",
+    "5Mtfa7c-ZGA",
+    "qWxq-KqwfdE",
+    "nNG6id_xxXc",
+    "JdceGPZ0MOE",
+    "RFEkzeENF6U",
+    "BuINe6T8M6w",
+    "zZ3QFt84KDU",
+    "xBtMorXYvD4",
+    "92jWIzXq6zA",
+    "WdRmRwf79pg",
+    "LlXfj8vtI90",
+    "HUSKWXA1dq8",
+    "O417lvI08y8",
+    "fk6wFScB4zQ",
+    "QgrGtLFGID8",
+    "ucfWs04ZCbQ",
+    "T6abSvK69_8",
+    "TI6gfUtdzl0",
+    "3b9fKkHlqpA",
+    "M7jRi2hrOdE",
+    "Ed8UZprDgkw",
+    "rtUSBfu-98s",
+    "TK_ra6nNAM8",
+    "nWgzBaW-sLw",
+    "GmgQkmttlzY",
+    "qhQE3-gMtqQ"
+  ],
+  "jobs": [
+    {
+      "job_id": "20261212_050304_injustice-superman-joker-heart",
+      "story_id": "injustice-superman-joker-heart",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261212_050304_injustice-superman-joker-heart.mp4"
+    },
+    {
+      "job_id": "20261212_050931_spiderman-mark-of-kaine-face",
+      "story_id": "spiderman-mark-of-kaine-face",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261212_050931_spiderman-mark-of-kaine-face.mp4"
+    },
+    {
+      "job_id": "20261212_051940_spiderman-mark-of-kaine-face",
+      "story_id": "spiderman-mark-of-kaine-face",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261212_051940_spiderman-mark-of-kaine-face.mp4"
+    },
+    {
+      "job_id": "20261212_052522_spiderman-mark-of-kaine-face",
+      "story_id": "spiderman-mark-of-kaine-face",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261212_052522_spiderman-mark-of-kaine-face.mp4"
+    },
+    {
+      "job_id": "20261212_194738_batman-who-laughs-origin",
+      "story_id": "batman-who-laughs-origin",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261212_194738_batman-who-laughs-origin.mp4"
+    },
+    {
+      "job_id": "20261212_230703_spiderman-kingpin-prison-beatdown",
+      "story_id": "spiderman-kingpin-prison-beatdown",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261212_230703_spiderman-kingpin-prison-beatdown.mp4"
+    },
+    {
+      "job_id": "20261213_000035_spiderman-kingpin-prison-beatdown",
+      "story_id": "spiderman-kingpin-prison-beatdown",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_000035_spiderman-kingpin-prison-beatdown.mp4"
+    },
+    {
+      "job_id": "20261213_001432_flash-reverse-flash-petty",
+      "story_id": "flash-reverse-flash-petty",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_001432_flash-reverse-flash-petty.mp4"
+    },
+    {
+      "job_id": "20261213_002041_wolverine-hulk-eats-him",
+      "story_id": "wolverine-hulk-eats-him",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_002041_wolverine-hulk-eats-him.mp4"
+    },
+    {
+      "job_id": "20261213_002931_superman-one-million-or-darkseid-batman",
+      "story_id": "superman-one-million-or-darkseid-batman",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_002931_superman-one-million-or-darkseid-batman.mp4"
+    },
+    {
+      "job_id": "20261213_013442_doctor-doom-rips-thanos-spine",
+      "story_id": "doctor-doom-rips-thanos-spine",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_013442_doctor-doom-rips-thanos-spine.mp4"
+    },
+    {
+      "job_id": "20261213_014305_ironman-thor-post-civil-war",
+      "story_id": "ironman-thor-post-civil-war",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_014305_ironman-thor-post-civil-war.mp4"
+    },
+    {
+      "job_id": "20261213_014937_bane-breaks-batman-knightfall",
+      "story_id": "bane-breaks-batman-knightfall",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_014937_bane-breaks-batman-knightfall.mp4"
+    },
+    {
+      "job_id": "20261213_015652_batman-killing-joke-ending",
+      "story_id": "batman-killing-joke-ending",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_015652_batman-killing-joke-ending.mp4"
+    },
+    {
+      "job_id": "20261213_020422_dark-knight-returns-batman-beats-superman",
+      "story_id": "dark-knight-returns-batman-beats-superman",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_020422_dark-knight-returns-batman-beats-superman.mp4"
+    },
+    {
+      "job_id": "20261213_021126_aquaman-cuts-own-hand-off",
+      "story_id": "aquaman-cuts-own-hand-off",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_021126_aquaman-cuts-own-hand-off.mp4"
+    },
+    {
+      "job_id": "20261213_021859_blackest-night-nekron-lanterns",
+      "story_id": "blackest-night-nekron-lanterns",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_021859_blackest-night-nekron-lanterns.mp4"
+    },
+    {
+      "job_id": "20261213_022535_captain-america-hail-hydra",
+      "story_id": "captain-america-hail-hydra",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_022535_captain-america-hail-hydra.mp4"
+    },
+    {
+      "job_id": "20261213_023256_daredevil-born-again-kingpin",
+      "story_id": "daredevil-born-again-kingpin",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_023256_daredevil-born-again-kingpin.mp4"
+    },
+    {
+      "job_id": "20261213_023849_deadpool-kills-marvel-universe",
+      "story_id": "deadpool-kills-marvel-universe",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_023849_deadpool-kills-marvel-universe.mp4"
+    },
+    {
+      "job_id": "20261213_024411_flash-flashpoint-letter-batman",
+      "story_id": "flash-flashpoint-letter-batman",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_024411_flash-flashpoint-letter-batman.mp4"
+    },
+    {
+      "job_id": "20261213_024942_flashpoint-batman-thomas-wayne",
+      "story_id": "flashpoint-batman-thomas-wayne",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_024942_flashpoint-batman-thomas-wayne.mp4"
+    },
+    {
+      "job_id": "20261213_025559_ghost-rider-penance-stare-galactus",
+      "story_id": "ghost-rider-penance-stare-galactus",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_025559_ghost-rider-penance-stare-galactus.mp4"
+    },
+    {
+      "job_id": "20261213_030203_green-lantern-emerald-twilight",
+      "story_id": "green-lantern-emerald-twilight",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_030203_green-lantern-emerald-twilight.mp4"
+    },
+    {
+      "job_id": "20261213_030807_hulk-breaks-world-black-bolt",
+      "story_id": "hulk-breaks-world-black-bolt",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_030807_hulk-breaks-world-black-bolt.mp4"
+    },
+    {
+      "job_id": "20261213_031406_infinity-gauntlet-cap-stands-alone",
+      "story_id": "infinity-gauntlet-cap-stands-alone",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_031406_infinity-gauntlet-cap-stands-alone.mp4"
+    },
+    {
+      "job_id": "20261213_032000_injustice-nightwing-killed-by-damian",
+      "story_id": "injustice-nightwing-killed-by-damian",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_032000_injustice-nightwing-killed-by-damian.mp4"
+    },
+    {
+      "job_id": "20261213_032620_batman-beats-reverse-flash-button",
+      "story_id": "batman-beats-reverse-flash-button",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_032620_batman-beats-reverse-flash-button.mp4"
+    },
+    {
+      "job_id": "20261213_033200_cyclops-kills-professor-x",
+      "story_id": "cyclops-kills-professor-x",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_033200_cyclops-kills-professor-x.mp4"
+    },
+    {
+      "job_id": "20261213_033753_flash-outruns-instant-teleportation",
+      "story_id": "flash-outruns-instant-teleportation",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_033753_flash-outruns-instant-teleportation.mp4"
+    },
+    {
+      "job_id": "20261213_034435_jason-todd-crowbar-joker",
+      "story_id": "jason-todd-crowbar-joker",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_034435_jason-todd-crowbar-joker.mp4"
+    },
+    {
+      "job_id": "20261213_035104_batman-vampire-red-rain",
+      "story_id": "batman-vampire-red-rain",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_035104_batman-vampire-red-rain.mp4"
+    },
+    {
+      "job_id": "20261213_035725_joker-cuts-off-own-face",
+      "story_id": "joker-cuts-off-own-face",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_035725_joker-cuts-off-own-face.mp4"
+    },
+    {
+      "job_id": "20261213_040213_justice-league-tower-of-babel",
+      "story_id": "justice-league-tower-of-babel",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_040213_justice-league-tower-of-babel.mp4"
+    },
+    {
+      "job_id": "20261213_040822_batman-zur-en-arrh-failsafe",
+      "story_id": "batman-zur-en-arrh-failsafe",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_040822_batman-zur-en-arrh-failsafe.mp4"
+    },
+    {
+      "job_id": "20261213_041443_deadpool-saves-girl-on-roof",
+      "story_id": "deadpool-saves-girl-on-roof",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_041443_deadpool-saves-girl-on-roof.mp4"
+    },
+    {
+      "job_id": "20261213_041920_doom-becomes-sorcerer-supreme",
+      "story_id": "doom-becomes-sorcerer-supreme",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_041920_doom-becomes-sorcerer-supreme.mp4"
+    },
+    {
+      "job_id": "20261213_042542_knull-rips-sentry-in-half",
+      "story_id": "knull-rips-sentry-in-half",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_042542_knull-rips-sentry-in-half.mp4"
+    },
+    {
+      "job_id": "20261213_043311_darkseid-war-batman-mobius-chair",
+      "story_id": "darkseid-war-batman-mobius-chair",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_043311_darkseid-war-batman-mobius-chair.mp4"
+    },
+    {
+      "job_id": "20261213_043855_magneto-rips-adamantium-wolverine",
+      "story_id": "magneto-rips-adamantium-wolverine",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_043855_magneto-rips-adamantium-wolverine.mp4"
+    },
+    {
+      "job_id": "20261213_044449_moon-knight-cuts-bushman-face",
+      "story_id": "moon-knight-cuts-bushman-face",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_044449_moon-knight-cuts-bushman-face.mp4"
+    },
+    {
+      "job_id": "20261213_045023_batman-court-of-owls-labyrinth",
+      "story_id": "batman-court-of-owls-labyrinth",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_045023_batman-court-of-owls-labyrinth.mp4"
+    },
+    {
+      "job_id": "20261213_045623_injustice-flash-vs-superman-chess",
+      "story_id": "injustice-flash-vs-superman-chess",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_045623_injustice-flash-vs-superman-chess.mp4"
+    },
+    {
+      "job_id": "20261213_050154_lex-luthor-cures-sister-takes-it-back",
+      "story_id": "lex-luthor-cures-sister-takes-it-back",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_050154_lex-luthor-cures-sister-takes-it-back.mp4"
+    },
+    {
+      "job_id": "20261213_050628_old-man-logan-mysterio-xmen",
+      "story_id": "old-man-logan-mysterio-xmen",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_050628_old-man-logan-mysterio-xmen.mp4"
+    },
+    {
+      "job_id": "20261213_051251_batman-year-one-dinner-party",
+      "story_id": "batman-year-one-dinner-party",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_051251_batman-year-one-dinner-party.mp4"
+    },
+    {
+      "job_id": "20261213_051718_iron-man-superior-iron-man-daredevil",
+      "story_id": "iron-man-superior-iron-man-daredevil",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_051718_iron-man-superior-iron-man-daredevil.mp4"
+    },
+    {
+      "job_id": "20261213_052239_punisher-kills-marvel-universe",
+      "story_id": "punisher-kills-marvel-universe",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_052239_punisher-kills-marvel-universe.mp4"
+    },
+    {
+      "job_id": "20261213_052825_red-hood-ultimatum-batman",
+      "story_id": "red-hood-ultimatum-batman",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_052825_red-hood-ultimatum-batman.mp4"
+    },
+    {
+      "job_id": "20261213_053429_avengers-disassembled-scarlet-witch",
+      "story_id": "avengers-disassembled-scarlet-witch",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_053429_avengers-disassembled-scarlet-witch.mp4"
+    },
+    {
+      "job_id": "20261213_054043_batman-white-knight-jack-napier",
+      "story_id": "batman-white-knight-jack-napier",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_054043_batman-white-knight-jack-napier.mp4"
+    },
+    {
+      "job_id": "20261213_054738_green-goblin-kills-gwen-stacy",
+      "story_id": "green-goblin-kills-gwen-stacy",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_054738_green-goblin-kills-gwen-stacy.mp4"
+    },
+    {
+      "job_id": "20261213_055302_scarlet-witch-no-more-mutants",
+      "story_id": "scarlet-witch-no-more-mutants",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_055302_scarlet-witch-no-more-mutants.mp4"
+    },
+    {
+      "job_id": "20261213_060032_batman-hush-identity-reveal",
+      "story_id": "batman-hush-identity-reveal",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_060032_batman-hush-identity-reveal.mp4"
+    },
+    {
+      "job_id": "20261213_060626_sentry-rips-ares-in-half",
+      "story_id": "sentry-rips-ares-in-half",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_060626_sentry-rips-ares-in-half.mp4"
+    },
+    {
+      "job_id": "20261213_061225_silver-surfer-worthy-mjolnir",
+      "story_id": "silver-surfer-worthy-mjolnir",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_061225_silver-surfer-worthy-mjolnir.mp4"
+    },
+    {
+      "job_id": "20261213_061822_spiderman-kills-kingpin-what-if",
+      "story_id": "spiderman-kills-kingpin-what-if",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_061822_spiderman-kills-kingpin-what-if.mp4"
+    },
+    {
+      "job_id": "20261213_062354_flash-barry-allen-sacrifice-crisis",
+      "story_id": "flash-barry-allen-sacrifice-crisis",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_062354_flash-barry-allen-sacrifice-crisis.mp4"
+    },
+    {
+      "job_id": "20261213_063225_joker-emperor-joker-tortures-batman",
+      "story_id": "joker-emperor-joker-tortures-batman",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_063225_joker-emperor-joker-tortures-batman.mp4"
+    },
+    {
+      "job_id": "20261213_063849_spiderman-kravens-last-hunt",
+      "story_id": "spiderman-kravens-last-hunt",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_063849_spiderman-kravens-last-hunt.mp4"
+    },
+    {
+      "job_id": "20261213_064503_spiderman-last-stand-dies-saving-aunt-may",
+      "story_id": "spiderman-last-stand-dies-saving-aunt-may",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_064503_spiderman-last-stand-dies-saving-aunt-may.mp4"
+    },
+    {
+      "job_id": "20261213_065053_dc-dceased-zombie-superman",
+      "story_id": "dc-dceased-zombie-superman",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_065053_dc-dceased-zombie-superman.mp4"
+    },
+    {
+      "job_id": "20261213_065723_injustice-alfred-beats-up-superman",
+      "story_id": "injustice-alfred-beats-up-superman",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_065723_injustice-alfred-beats-up-superman.mp4"
+    },
+    {
+      "job_id": "20261213_070340_marvel-zombies-spiderman-eats-mj",
+      "story_id": "marvel-zombies-spiderman-eats-mj",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_070340_marvel-zombies-spiderman-eats-mj.mp4"
+    },
+    {
+      "job_id": "20261213_071018_spiderman-lifts-master-planner-machinery",
+      "story_id": "spiderman-lifts-master-planner-machinery",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_071018_spiderman-lifts-master-planner-machinery.mp4"
+    },
+    {
+      "job_id": "20261213_071642_batman-joker-tunnel-dark-knight-returns",
+      "story_id": "batman-joker-tunnel-dark-knight-returns",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_071642_batman-joker-tunnel-dark-knight-returns.mp4"
+    },
+    {
+      "job_id": "20261213_072231_hulk-planet-hulk-illuminati-betrayal",
+      "story_id": "hulk-planet-hulk-illuminati-betrayal",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_072231_hulk-planet-hulk-illuminati-betrayal.mp4"
+    },
+    {
+      "job_id": "20261213_072914_spiderman-one-more-day-mephisto",
+      "story_id": "spiderman-one-more-day-mephisto",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_072914_spiderman-one-more-day-mephisto.mp4"
+    },
+    {
+      "job_id": "20261213_073551_batman-three-jokers-ending",
+      "story_id": "batman-three-jokers-ending",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_073551_batman-three-jokers-ending.mp4"
+    },
+    {
+      "job_id": "20261213_074241_captain-america-lifts-mjolnir-fear-itself",
+      "story_id": "captain-america-lifts-mjolnir-fear-itself",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_074241_captain-america-lifts-mjolnir-fear-itself.mp4"
+    },
+    {
+      "job_id": "20261213_074909_ghost-rider-penance-stare-punisher",
+      "story_id": "ghost-rider-penance-stare-punisher",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_074909_ghost-rider-penance-stare-punisher.mp4"
+    },
+    {
+      "job_id": "20261213_075421_injustice-green-arrow-killed-by-superman",
+      "story_id": "injustice-green-arrow-killed-by-superman",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_075421_injustice-green-arrow-killed-by-superman.mp4"
+    },
+    {
+      "job_id": "20261213_080117_doctor-doom-steals-silver-surfer-power",
+      "story_id": "doctor-doom-steals-silver-surfer-power",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_080117_doctor-doom-steals-silver-surfer-power.mp4"
+    },
+    {
+      "job_id": "20261213_080724_justice-league-batman-steals-lantern-ring",
+      "story_id": "justice-league-batman-steals-lantern-ring",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_080724_justice-league-batman-steals-lantern-ring.mp4"
+    },
+    {
+      "job_id": "20261213_081450_nightwing-batman-reborn-dick-grayson",
+      "story_id": "nightwing-batman-reborn-dick-grayson",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_081450_nightwing-batman-reborn-dick-grayson.mp4"
+    },
+    {
+      "job_id": "20261213_082021_spiderman-symbiote-first-awakening",
+      "story_id": "spiderman-symbiote-first-awakening",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_082021_spiderman-symbiote-first-awakening.mp4"
+    },
+    {
+      "job_id": "20261213_082707_batman-long-halloween-two-face-origin",
+      "story_id": "batman-long-halloween-two-face-origin",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_082707_batman-long-halloween-two-face-origin.mp4"
+    },
+    {
+      "job_id": "20261213_083251_spiderman-civil-war-unmasking",
+      "story_id": "spiderman-civil-war-unmasking",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_083251_spiderman-civil-war-unmasking.mp4"
+    },
+    {
+      "job_id": "20261213_083936_spiderman-vs-firelord",
+      "story_id": "spiderman-vs-firelord",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_083936_spiderman-vs-firelord.mp4"
+    },
+    {
+      "job_id": "20261213_084546_spiderman-vs-juggernaut-concrete",
+      "story_id": "spiderman-vs-juggernaut-concrete",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_084546_spiderman-vs-juggernaut-concrete.mp4"
+    },
+    {
+      "job_id": "20261213_085236_batman-arkham-asylum-serious-house",
+      "story_id": "batman-arkham-asylum-serious-house",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_085236_batman-arkham-asylum-serious-house.mp4"
+    },
+    {
+      "job_id": "20261213_085908_batman-no-mans-land-gordon-joker",
+      "story_id": "batman-no-mans-land-gordon-joker",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_085908_batman-no-mans-land-gordon-joker.mp4"
+    },
+    {
+      "job_id": "20261213_090437_iron-man-hulkbuster-world-war-hulk",
+      "story_id": "iron-man-hulkbuster-world-war-hulk",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_090437_iron-man-hulkbuster-world-war-hulk.mp4"
+    },
+    {
+      "job_id": "20261213_121614_forever-evil-luthor-kills-nightwing",
+      "story_id": "forever-evil-luthor-kills-nightwing",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_121614_forever-evil-luthor-kills-nightwing.mp4"
+    },
+    {
+      "job_id": "20261213_123331_thanos-wins-hulk-pet-cosmic-ghost-rider",
+      "story_id": "thanos-wins-hulk-pet-cosmic-ghost-rider",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_123331_thanos-wins-hulk-pet-cosmic-ghost-rider.mp4"
+    },
+    {
+      "job_id": "20261213_125311_thanos-wins-hulk-pet-cosmic-ghost-rider",
+      "story_id": "thanos-wins-hulk-pet-cosmic-ghost-rider",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_125311_thanos-wins-hulk-pet-cosmic-ghost-rider.mp4"
+    },
+    {
+      "job_id": "20261213_170217_death-of-superman-doomsday",
+      "story_id": "death-of-superman-doomsday",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_170217_death-of-superman-doomsday.mp4"
+    },
+    {
+      "job_id": "20261213_175350_death-of-superman-doomsday",
+      "story_id": "death-of-superman-doomsday",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_175350_death-of-superman-doomsday.mp4"
+    },
+    {
+      "job_id": "20261213_232509_superior-spiderman-scorpion-jaw",
+      "story_id": "superior-spiderman-scorpion-jaw",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_232509_superior-spiderman-scorpion-jaw.mp4"
+    },
+    {
+      "job_id": "20261213_234503_superior-spiderman-scorpion-jaw",
+      "story_id": "superior-spiderman-scorpion-jaw",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261213_234503_superior-spiderman-scorpion-jaw.mp4"
+    },
+    {
+      "job_id": "20261214_162122_deathstroke-solos-justice-league",
+      "story_id": "deathstroke-solos-justice-league",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261214_162122_deathstroke-solos-justice-league.mp4"
+    },
+    {
+      "job_id": "20261214_163421_deathstroke-solos-justice-league",
+      "story_id": "deathstroke-solos-justice-league",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261214_163421_deathstroke-solos-justice-league.mp4"
+    },
+    {
+      "job_id": "20261214_170207_thor-gorr-17-days-torture",
+      "story_id": "thor-gorr-17-days-torture",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261214_170207_thor-gorr-17-days-torture.mp4"
+    },
+    {
+      "job_id": "20261214_171255_thor-gorr-17-days-torture",
+      "story_id": "thor-gorr-17-days-torture",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261214_171255_thor-gorr-17-days-torture.mp4"
+    },
+    {
+      "job_id": "20261214_190534_civil-war-captain-america-dies",
+      "story_id": "civil-war-captain-america-dies",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261214_190534_civil-war-captain-america-dies.mp4"
+    },
+    {
+      "job_id": "20261214_191128_civil-war-captain-america-dies",
+      "story_id": "civil-war-captain-america-dies",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261214_191128_civil-war-captain-america-dies.mp4"
+    },
+    {
+      "job_id": "20261214_220119_batman-endgame-joker-death",
+      "story_id": "batman-endgame-joker-death",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261214_220119_batman-endgame-joker-death.mp4"
+    },
+    {
+      "job_id": "20261214_222027_batman-endgame-joker-death",
+      "story_id": "batman-endgame-joker-death",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261214_222027_batman-endgame-joker-death.mp4"
+    },
+    {
+      "job_id": "20261214_222732_batman-endgame-joker-death",
+      "story_id": "batman-endgame-joker-death",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261214_222732_batman-endgame-joker-death.mp4"
+    },
+    {
+      "job_id": "20261215_165936_spiderman-vs-morlun-the-other",
+      "story_id": "spiderman-vs-morlun-the-other",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261215_165936_spiderman-vs-morlun-the-other.mp4"
+    },
+    {
+      "job_id": "20261215_170127_spiderman-vs-morlun-the-other",
+      "story_id": "spiderman-vs-morlun-the-other",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261215_170127_spiderman-vs-morlun-the-other.mp4"
+    },
+    {
+      "job_id": "20261215_171757_spiderman-vs-morlun-the-other",
+      "story_id": "spiderman-vs-morlun-the-other",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261215_171757_spiderman-vs-morlun-the-other.mp4"
+    },
+    {
+      "job_id": "20261215_172122_spiderman-vs-morlun-the-other",
+      "story_id": "spiderman-vs-morlun-the-other",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261215_172122_spiderman-vs-morlun-the-other.mp4"
+    },
+    {
+      "job_id": "20261215_220120_injustice-black-canary-vs-superman",
+      "story_id": "injustice-black-canary-vs-superman",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261215_220120_injustice-black-canary-vs-superman.mp4"
+    },
+    {
+      "job_id": "20261215_232054_injustice-black-canary-vs-superman",
+      "story_id": "injustice-black-canary-vs-superman",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261215_232054_injustice-black-canary-vs-superman.mp4"
+    },
+    {
+      "job_id": "20261216_121607_superior-spiderman-jaw-punch",
+      "story_id": "superior-spiderman-jaw-punch",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261216_121607_superior-spiderman-jaw-punch.mp4"
+    },
+    {
+      "job_id": "20261216_123242_superior-spiderman-jaw-punch",
+      "story_id": "superior-spiderman-jaw-punch",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261216_123242_superior-spiderman-jaw-punch.mp4"
+    },
+    {
+      "job_id": "20261216_220134_superboy-prime-punches-reality",
+      "story_id": "superboy-prime-punches-reality",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261216_220134_superboy-prime-punches-reality.mp4"
+    },
+    {
+      "job_id": "20261216_221704_superboy-prime-punches-reality",
+      "story_id": "superboy-prime-punches-reality",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261216_221704_superboy-prime-punches-reality.mp4"
+    },
+    {
+      "job_id": "20261217_133532_thanos-imperative-nova-star-lord",
+      "story_id": "thanos-imperative-nova-star-lord",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261217_133532_thanos-imperative-nova-star-lord.mp4"
+    },
+    {
+      "job_id": "20261217_135033_thanos-imperative-nova-star-lord",
+      "story_id": "thanos-imperative-nova-star-lord",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261217_135033_thanos-imperative-nova-star-lord.mp4"
+    },
+    {
+      "job_id": "20261217_210005_superman-all-star-regan-roof",
+      "story_id": "superman-all-star-regan-roof",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261217_210005_superman-all-star-regan-roof.mp4"
+    },
+    {
+      "job_id": "20261217_211559_superman-all-star-regan-roof",
+      "story_id": "superman-all-star-regan-roof",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261217_211559_superman-all-star-regan-roof.mp4"
+    },
+    {
+      "job_id": "20261218_192614_thanos-snap-infinity-gauntlet",
+      "story_id": "thanos-snap-infinity-gauntlet",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261218_192614_thanos-snap-infinity-gauntlet.mp4"
+    },
+    {
+      "job_id": "20261218_195725_thanos-snap-infinity-gauntlet",
+      "story_id": "thanos-snap-infinity-gauntlet",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261218_195725_thanos-snap-infinity-gauntlet.mp4"
+    },
+    {
+      "job_id": "20261218_220125_superman-death-of-supergirl-crisis",
+      "story_id": "superman-death-of-supergirl-crisis",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261218_220125_superman-death-of-supergirl-crisis.mp4"
+    },
+    {
+      "job_id": "20261218_224031_superman-death-of-supergirl-crisis",
+      "story_id": "superman-death-of-supergirl-crisis",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261218_224031_superman-death-of-supergirl-crisis.mp4"
+    },
+    {
+      "job_id": "20261219_165811_thanos-wins-ghost-rider-baby-thanos",
+      "story_id": "thanos-wins-ghost-rider-baby-thanos",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261219_165811_thanos-wins-ghost-rider-baby-thanos.mp4"
+    },
+    {
+      "job_id": "20261219_170213_thanos-wins-ghost-rider-baby-thanos",
+      "story_id": "thanos-wins-ghost-rider-baby-thanos",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261219_170213_thanos-wins-ghost-rider-baby-thanos.mp4"
+    },
+    {
+      "job_id": "20261219_182212_thanos-wins-ghost-rider-baby-thanos",
+      "story_id": "thanos-wins-ghost-rider-baby-thanos",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261219_182212_thanos-wins-ghost-rider-baby-thanos.mp4"
+    },
+    {
+      "job_id": "20261219_182905_thanos-wins-ghost-rider-baby-thanos",
+      "story_id": "thanos-wins-ghost-rider-baby-thanos",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261219_182905_thanos-wins-ghost-rider-baby-thanos.mp4"
+    },
+    {
+      "job_id": "20261220_102423_superman-executes-zod-pocket-universe",
+      "story_id": "superman-executes-zod-pocket-universe",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261220_102423_superman-executes-zod-pocket-universe.mp4"
+    },
+    {
+      "job_id": "20261220_110256_superman-for-the-man-who-has-everything",
+      "story_id": "superman-for-the-man-who-has-everything",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261220_110256_superman-for-the-man-who-has-everything.mp4"
+    },
+    {
+      "job_id": "20261220_112222_superman-for-the-man-who-has-everything",
+      "story_id": "superman-for-the-man-who-has-everything",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261220_112222_superman-for-the-man-who-has-everything.mp4"
+    },
+    {
+      "job_id": "20261220_130708_superman-executes-zod-pocket-universe",
+      "story_id": "superman-executes-zod-pocket-universe",
+      "out_mp4": "C:\\Users\\Babal\\.gemini\\antigravity\\scratch\\yt-shorts-automation\\output\\20261220_130708_superman-executes-zod-pocket-universe.mp4"
+    }
+  ]
+}

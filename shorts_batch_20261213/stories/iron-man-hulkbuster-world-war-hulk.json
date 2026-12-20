@@ -1,0 +1,22 @@
+{
+  "id": "iron-man-hulkbuster-world-war-hulk",
+  "universe": "Marvel",
+  "issue": "World War Hulk #1",
+  "voice": "am_michael",
+  "hook_banner": "HULK SHREDDED THE HULKBUSTER?!",
+  "shock_tag": "*WORLD BREAKER*",
+  "redacted_hook": true,
+  "cover_style": "shock_banner",
+  "youtube_query": "World War Hulk vs Iron Man Hulkbuster Comicstorian",
+  "hook_keywords": ["hulkbuster", "tony stark", "tower", "nanites", "collapsed", "rubble"],
+  "backstory_keywords": ["illuminati", "sakaar", "new york", "evacuate", "manhattan", "armor"],
+  "script": {
+    "hook": "Wait—what happened when Tony Stark threw his strongest Hulkbuster armor and Stark Tower straight at World War Hulk?!",
+    "backstory": "To see why Tony Stark never had a chance in World War Hulk, remember Tony was one of the Illuminati who shot Hulk into space—triggering the explosion that killed Hulk's pregnant wife on Sakaar.",
+    "climax": "Back on Earth, Iron Man suited up in a giant new Hulkbuster rigged with power-draining nanites. Hulk snapped the armor apart limb by limb, shrugged off every repulsor blast, and punched Tony Stark straight through his own multi-billion-dollar Stark Tower—leveling the skyscraper to dust.",
+    "loop_cta": "Has the Hulkbuster armor EVER actually beaten Hulk cleanly in comics? Drop yes or no below—because—"
+  },
+  "title": "The Fight Where Hulk Destroyed Stark Tower And The Hulkbuster... 💥 #shorts #marvel",
+  "hashtags": ["#marvel", "#hulk", "#ironman", "#worldwarhulk", "#hulkbuster", "#shorts"],
+  "pinned_comment": "Wait—name ONE time the Hulkbuster actually stopped Hulk without someone else intervening 💀 Thoughts? 👇"
+}

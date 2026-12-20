@@ -1,0 +1,183 @@
+{
+  "niche": "Marvel & DC Shocking Comic Panel Storytelling",
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "default_privacy": "public",
+  "default_voice": "am_michael",
+  "default_voice_speed": 1.2,
+  "default_bgm_gain": 0.42,
+  "default_bgm_duck_gain": 0.22,
+  "default_cover_style": "full_bleed",
+  "stories": [
+    {
+      "id": "injustice-superman-joker-heart",
+      "universe": "DC",
+      "issue": "Injustice: Gods Among Us #1",
+      "voice": "am_michael",
+      "hook_banner": "SUPERMAN CROSSED THE LINE?!",
+      "shock_tag": "*POINT OF NO RETURN*",
+      "redacted_hook": true,
+      "youtube_query": "Superman kills Joker Injustice Year 1 comic panels",
+      "hook_keywords": ["heart", "kill", "crossed", "line", "joker", "punch"],
+      "backstory_keywords": ["lois", "metropolis", "pregnant", "nuclear", "bomb", "gas", "doomsday"],
+      "script": {
+        "hook": "Did Superman really just punch straight through the Joker's chest?!",
+        "backstory": "Wait—to understand why the Man of Steel snapped, you have to see what Joker did five minutes earlier. He drugged Superman with fear toxin, tricked him into flying his pregnant wife Lois into space, and rigged her heartbeat to nuke all of Metropolis.",
+        "climax": "So when Batman begged Clark to hold back in the interrogation room, Superman didn't blink. He looked Joker dead in the eyes, tore open his chest, and ended the clown forever.",
+        "loop_cta": "Was Superman actually right to do it, or did Batman win the argument? Drop your side below, because this one panel is the exact reason—"
+      },
+      "title": "The Moment Superman Finally Snapped... 💀 #shorts #dccomics",
+      "hashtags": ["#dccomics", "#superman", "#batman", "#injustice", "#comics", "#shorts"],
+      "pinned_comment": "Be honest: after losing Lois AND Metropolis, did Superman go too far or was Joker long overdue? 👇🔥"
+    },
+    {
+      "id": "spiderman-mark-of-kaine-face",
+      "universe": "Marvel",
+      "issue": "Amazing Spider-Man #637 (Grim Hunt)",
+      "voice": "am_michael",
+      "hook_banner": "SPIDER-MAN DID WHAT?!",
+      "shock_tag": "*MARK OF KAINE*",
+      "redacted_hook": true,
+      "youtube_query": "Spider-Man Grim Hunt Comicstorian",
+      "hook_keywords": ["face", "rip", "mark", "kaine", "sasha", "hand"],
+      "backstory_keywords": ["kraven", "family", "kaine", "mattie", "dead", "black suit", "hunt"],
+      "script": {
+        "hook": "Wait—did Spider-Man really just rip a villain's face clean off with his bare hands?!",
+        "backstory": "Hold on, before you judge Peter Parker, look at what drove him to it. Kraven's family hunted down his allies, murdered his clone Kaine, and executed Madame Web right in front of him.",
+        "climax": "Peter ditched the jokes, put on the black suit, and cornered Sasha Kravinoff in the dark. He pressed his bare palm onto her cheek, fired his wall-crawling grip to maximum, and tore her skin away while whispering: this is the Mark of Kaine.",
+        "loop_cta": "Rate how terrifying no-jokes Spider-Man is from 1 to 10 in the comments—and that's the exact panel that proves—"
+      },
+      "title": "When Spider-Man Stopped Holding Back... 💀 #shorts #marvel",
+      "hashtags": ["#marvel", "#spiderman", "#comics", "#marvelcomics", "#shorts", "#viral"],
+      "pinned_comment": "People forget Spider-Man holds back every single punch. Rate this moment 1-10 👇🕷️"
+    },
+    {
+      "id": "batman-who-laughs-origin",
+      "universe": "DC",
+      "issue": "The Batman Who Laughs #1",
+      "voice": "am_michael",
+      "hook_banner": "BATMAN EXECUTED THE FAMILY?!",
+      "shock_tag": "*THE JOKER TOXIN*",
+      "redacted_hook": true,
+      "youtube_query": "Batman Who Laughs origin comic panel to panel",
+      "hook_keywords": ["laughs", "killed", "batfamily", "gun", "robin", "smile"],
+      "backstory_keywords": ["joker", "neck", "heart", "toxin", "gotham", "infection", "clark"],
+      "script": {
+        "hook": "Why is Batman holding twin machine guns over his own Bat-Family?!",
+        "backstory": "To see how Bruce Wayne became DC's darkest nightmare, go back forty-eight hours. On Earth Minus Twenty-Two, Joker finally pushed Batman to break his one rule and snap his neck—releasing a secret toxin straight into Bruce's bloodstream.",
+        "climax": "Slowly, Batman lost every ounce of restraint while keeping all of his genius. He summoned Nightwing, Batgirl, and Red Hood for a fake briefing, pulled the triggers without flinching, and smiled as Gotham burned.",
+        "loop_cta": "Could ANY hero stop a Batman with zero morals? Argue it in the comments before it loops, because that is—"
+      },
+      "title": "The Night Batman Broke His One Rule... 🃏 #shorts #batman",
+      "hashtags": ["#dccomics", "#batman", "#batmanwholaughs", "#joker", "#comics", "#shorts"],
+      "pinned_comment": "If Batman actually turned evil, which hero in DC or Marvel could stop him? 👇🦇"
+    },
+    {
+      "id": "spiderman-kingpin-prison-beatdown",
+      "universe": "Marvel",
+      "issue": "Amazing Spider-Man #542 (Back in Black)",
+      "voice": "am_michael",
+      "hook_banner": "HE THREATENED TO FILL HIS LUNGS?!",
+      "shock_tag": "*ZERO MERCY*",
+      "redacted_hook": true,
+      "youtube_query": "Spider-Man beats Kingpin in prison Back in Black comic",
+      "hook_keywords": ["kingpin", "prison", "lungs", "web", "aunt may", "mask"],
+      "backstory_keywords": ["civil war", "sniper", "aunt may", "shot", "peter", "fisk"],
+      "script": {
+        "hook": "Did Spider-Man really just grab Kingpin by the throat and promise to suffocate him?!",
+        "backstory": "Before you think Peter lost his mind, rewind to the sniper bullet meant for him that hit Aunt May instead. While she fought for her life, Peter traced the hit straight back to Wilson Fisk sitting smugly inside Rikers Island.",
+        "climax": "Peter walked past every guard, peeled off his mask so Fisk knew it wasn't Spider-Man talking—it was Peter Parker. After humiliating him in front of the entire cellblock, Peter held a web-shooter to his mouth and swore he'd fill his lungs if Aunt May died.",
+        "loop_cta": "Was Peter justified or did he cross a line? Drop your verdict below—because this brutal threat is—"
+      },
+      "title": "Never Hurt Aunt May In Front Of Spider-Man... 🕷️ #shorts #marvel",
+      "hashtags": ["#marvel", "#spiderman", "#kingpin", "#comics", "#backinblack", "#shorts"],
+      "pinned_comment": "When Peter took off the mask, you knew Fisk was finished. Best Spider-Man panel ever? 👇🔥"
+    },
+    {
+      "id": "wolverine-hulk-eats-him",
+      "universe": "Marvel",
+      "issue": "Old Man Logan #71",
+      "voice": "am_michael",
+      "hook_banner": "HULK LITERALLY ATE WOLVERINE?!",
+      "shock_tag": "*HEALED INSIDE*",
+      "redacted_hook": true,
+      "youtube_query": "Old Man Logan Hulk eats Wolverine comic panels",
+      "hook_keywords": ["ate", "stomach", "burst", "claw", "logan", "hulk"],
+      "backstory_keywords": ["family", "wasteland", "gang", "murdered", "fifty", "banner"],
+      "script": {
+        "hook": "Wait—did Old Man Logan really just burst straight out of the Hulk's stomach?!",
+        "backstory": "To understand the goriest comeback in Marvel history, look at what drove Logan out of retirement. After fifty years of swearing never to pop his claws again, Logan came home to find the Hulk Gang had slaughtered his entire wife and kids.",
+        "climax": "Logan tore through the gang until only an unhinged Bruce Banner remained—who swallowed Wolverine whole to finish the fight. Huge mistake. Twelve hours later, Banner's gut ripped wide open from the inside as Logan clawed his way back out.",
+        "loop_cta": "Is Old Man Logan the darkest Marvel story ever written? Comment yes or no below, because—"
+      },
+      "title": "The Biggest Mistake Hulk Ever Made... 💀 #shorts #marvel",
+      "hashtags": ["#marvel", "#wolverine", "#hulk", "#oldmanlogan", "#comics", "#shorts"],
+      "pinned_comment": "Name a darker Marvel comic moment than Old Man Logan. I'll wait 👇🩸"
+    },
+    {
+      "id": "flash-reverse-flash-petty",
+      "universe": "DC",
+      "issue": "The Flash: Rebirth / Running Scared",
+      "voice": "am_michael",
+      "hook_banner": "THE PETTIEST VILLAIN IN COMICS?!",
+      "shock_tag": "*PURE PETTINESS*",
+      "redacted_hook": false,
+      "youtube_query": "Reverse Flash pettiest moments Barry Allen comic panels",
+      "hook_keywords": ["petty", "thawne", "time", "stairs", "dog", "barry"],
+      "backstory_keywords": ["fan", "future", "speed force", "paradox", "erase", "mother"],
+      "script": {
+        "hook": "Did Reverse-Flash really travel back in time just to ruin Barry Allen's childhood?!",
+        "backstory": "To get why Eobard Thawne is comics' biggest hater, remember he couldn't directly kill Barry without erasing his own powers. So instead of ending the Flash, Thawne dedicated infinite time travel to torturing him in the creepiest ways possible.",
+        "climax": "He shoved young Barry down the stairs, opened the back door so his childhood dog got hit by a car, and even erased Barry's only best friend from existence so he'd grow up completely alone—before finally framing his dad for murder.",
+        "loop_cta": "Who in all of comics is pettier than Reverse-Flash? Drop a name in the comments—because—"
+      },
+      "title": "Reverse-Flash Is Next-Level Petty... ⚡ #shorts #dccomics",
+      "hashtags": ["#dccomics", "#theflash", "#reverseflash", "#comics", "#shorts", "#viral"],
+      "pinned_comment": "Is there ANY villain in Marvel or DC pettier than Eobard Thawne? 👇⚡"
+    },
+    {
+      "id": "ironman-thor-post-civil-war",
+      "universe": "Marvel",
+      "issue": "Thor Vol. 3 #3",
+      "voice": "am_michael",
+      "hook_banner": "THOR HUMBLED IRON MAN IN SECONDS?!",
+      "shock_tag": "*GOD OF THUNDER*",
+      "redacted_hook": true,
+      "youtube_query": "Thor destroys Iron Man Civil War comic panels",
+      "hook_keywords": ["armor", "lightning", "clone", "god", "mortal", "suit"],
+      "backstory_keywords": ["civil war", "ragnarok", "dna", "goliath", "tony", "asgard"],
+      "script": {
+        "hook": "Did Thor really just shred Iron Man's strongest armor and walk away like nothing happened?!",
+        "backstory": "Before you feel bad for Tony Stark, remember what he pulled during Civil War while Thor was dead. Tony secretly used a strand of Thor's DNA to build an evil cyborg clone that murdered Goliath—and then tried to order the real Thor to register.",
+        "climax": "Thor stopped holding back for a single second. He blasted Tony's suit with a bolt of pure Asgardian lightning, crushed his faceplate like tin foil, and whispered: know the difference between a man in a metal suit and a god.",
+        "loop_cta": "Was Tony completely in the wrong here, or did Thor go too far? Pick a side below—because—"
+      },
+      "title": "When Thor Reminded Iron Man He's A God... ⚡ #shorts #marvel",
+      "hashtags": ["#marvel", "#thor", "#ironman", "#avengers", "#comics", "#shorts"],
+      "pinned_comment": "Tony really thought he could talk down to a literal god after cloning him 💀 Team Thor or Team Tony? 👇"
+    },
+    {
+      "id": "superman-one-million-or-darkseid-batman",
+      "universe": "DC",
+      "issue": "Final Crisis #6",
+      "voice": "am_michael",
+      "hook_banner": "BATMAN SHOT DARKSEID?!",
+      "shock_tag": "*NO GUNS RULE BROKEN*",
+      "redacted_hook": true,
+      "youtube_query": "Batman shoots Darkseid Final Crisis comic panels",
+      "hook_keywords": ["gun", "bullet", "darkseid", "radion", "omega", "rule"],
+      "backstory_keywords": ["anti-life", "orion", "gods", "universe", "clone", "final crisis"],
+      "script": {
+        "hook": "Wait—why did Batman break his sacred no-guns rule and pull the trigger on a literal god?!",
+        "backstory": "To understand the only time Bruce Wayne ever fired a lethal shot, look at Final Crisis. Darkseid had infected Earth with the Anti-Life Equation, enslaved humanity, and murdered Orion with a god-killing Radion bullet.",
+        "climax": "Dying and out of options, Batman picked up that exact bullet, loaded it into a pistol, and stood face-to-face with Darkseid. He told the New God he was making a once-in-a-lifetime exception—and fired straight into his chest.",
+        "loop_cta": "Was this Batman's coldest moment ever? Rate it 1 to 10 in the comments—and that's why—"
+      },
+      "title": "The ONLY Time Batman Used A Gun... 🦇 #shorts #dccomics",
+      "hashtags": ["#dccomics", "#batman", "#darkseid", "#finalcrisis", "#comics", "#shorts"],
+      "pinned_comment": "Batman making a 'once in a lifetime exception' for Darkseid is peak DC. Agree? 👇🦇"
+    }
+  ]
+}

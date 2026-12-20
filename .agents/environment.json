@@ -1,0 +1,3 @@
+{
+  "setup": "bash env-setup.sh"
+}

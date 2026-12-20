@@ -1,0 +1,22 @@
+{
+  "id": "flash-flashpoint-letter-batman",
+  "universe": "DC",
+  "issue": "Flashpoint #5",
+  "voice": "am_michael",
+  "hook_banner": "A LETTER MADE BATMAN CRY?!",
+  "shock_tag": "*DEAR SON*",
+  "redacted_hook": false,
+  "cover_style": "shock_banner",
+  "youtube_query": "Flashpoint Batman Thomas Wayne letter Bruce Wayne Comicstorian",
+  "hook_keywords": ["letter", "father", "cry", "tears", "thomas", "bruce"],
+  "backstory_keywords": ["flashpoint", "barry allen", "timeline", "erased", "reverse flash", "batcave"],
+  "script": {
+    "hook": "Wait—what single piece of paper actually made the Dark Knight break down in tears inside the Batcave?!",
+    "backstory": "To feel the most emotional moment in DC history, remember Barry Allen had just survived Flashpoint—a broken timeline where Bruce Wayne died as a child and his father Thomas became a brutal Batman to avenge him.",
+    "climax": "Seconds before the Flashpoint reality erased itself forever, Thomas Wayne handed Barry a folded envelope to take back home. Back in the real timeline, Flash walked into the Batcave and handed it to Bruce—who read the words from a father who didn't even exist anymore and wept openly.",
+    "loop_cta": "Is this the most emotional Batman scene ever written? Comment yes or no below—because—"
+  },
+  "title": "The Only Thing That Ever Made Batman Cry... 💔 #shorts #dccomics",
+  "hashtags": ["#dccomics", "#batman", "#theflash", "#flashpoint", "#comics", "#shorts"],
+  "pinned_comment": "'You're a hell of a messenger.' That single page hits harder than any punch in DC history 💔 Agree? 👇"
+}

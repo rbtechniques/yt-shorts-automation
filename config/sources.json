@@ -1,0 +1,65 @@
+{
+  "niche": "Creator & Celebrity Comedy Edits",
+  "target_duration_sec": 18,
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "default_privacy": "public",
+  "presets": [
+    {
+      "id": "mrbeast-spacex-chaos",
+      "theme": "MrBeast accidentally ruins something massive while Elon Musk reacts",
+      "hook_query": "MrBeast SpaceX Elon Musk clip",
+      "event_query": "SpaceX Starship launch explosion pad",
+      "reaction_query": "Elon Musk shocked laughing reaction close up",
+      "outro_query": "funny celebration dance meme edit",
+      "hashtags": ["#mrbeast", "#elonmusk", "#shorts", "#comedy", "#funny"]
+    },
+    {
+      "id": "mrbeast-tesla-crash",
+      "theme": "MrBeast tests a Tesla Cybertruck and things go wildly wrong",
+      "hook_query": "MrBeast Cybertruck Tesla challenge",
+      "event_query": "Tesla Cybertruck crash explosion fail",
+      "reaction_query": "Elon Musk stunned reaction interview",
+      "outro_query": "coffin dance meme edit",
+      "hashtags": ["#mrbeast", "#tesla", "#shorts", "#funny", "#viral"]
+    },
+    {
+      "id": "speed-ronaldo-chaos",
+      "theme": "IShowSpeed meets Ronaldo and triggers a chaotic stadium moment",
+      "hook_query": "IShowSpeed Ronaldo screaming clip",
+      "event_query": "stadium fireworks explosion crowd reaction",
+      "reaction_query": "Cristiano Ronaldo laughing confused close up",
+      "outro_query": "speed backflip meme clip",
+      "hashtags": ["#ishowspeed", "#ronaldo", "#shorts", "#comedy", "#viral"]
+    },
+    {
+      "id": "gordon-ramsay-disaster",
+      "theme": "Chef ruins a simple dish and Gordon Ramsay loses his mind",
+      "hook_query": "cooking fail kitchen fire clip",
+      "event_query": "kitchen pan fire explosion cooking",
+      "reaction_query": "Gordon Ramsay angry stunned face close up",
+      "outro_query": "viral funny dance meme edit",
+      "hashtags": ["#gordonramsay", "#cooking", "#shorts", "#comedy", "#funny"]
+    },
+    {
+      "id": "kai-cenat-room-explosion",
+      "theme": "Kai Cenat fireworks prank goes wrong in his streaming room",
+      "hook_query": "Kai Cenat fireworks room clip",
+      "event_query": "indoor fireworks smoke explosion funny",
+      "reaction_query": "Kai Cenat shocked screaming face cam",
+      "outro_query": "funny streamer dance meme",
+      "hashtags": ["#kaicenat", "#shorts", "#funny", "#viral", "#comedy"]
+    },
+    {
+      "id": "mark-rober-glitter-trap",
+      "theme": "Mark Rober builds an over-engineered trap that backfires",
+      "hook_query": "Mark Rober glitter bomb trap clip",
+      "event_query": "glitter bomb explosion car interior",
+      "reaction_query": "shocked thief reaction camera",
+      "outro_query": "funny victory dance meme",
+      "hashtags": ["#markrober", "#shorts", "#comedy", "#viral", "#prank"]
+    }
+  ]
+}

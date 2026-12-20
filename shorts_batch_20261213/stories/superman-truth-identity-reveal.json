@@ -1,0 +1,22 @@
+{
+  "id": "superman-truth-identity-reveal",
+  "universe": "DC",
+  "issue": "Superman #18 (2019)",
+  "voice": "am_michael",
+  "hook_banner": "SUPERMAN REVEALED HIS IDENTITY LIVE?!",
+  "shock_tag": "*I AM CLARK KENT*",
+  "redacted_hook": false,
+  "cover_style": "shock_banner",
+  "youtube_query": "Superman reveals his identity Clark Kent Superman 18 Comicstorian",
+  "hook_keywords": ["clark kent", "glasses", "press", "identity", "secret", "world"],
+  "backstory_keywords": ["lois", "jon", "daily planet", "perry white", "jimmy", "truth"],
+  "script": {
+    "hook": "Did Superman really walk up to a wall of cameras and tell the entire world he is Clark Kent?!",
+    "backstory": "Before you think it was another fakeout, look at Superman issue eighteen. Tired of hiding behind a double life while his son Jon grew up across the galaxy, Clark realized his biggest weakness was pretending the truth didn't matter.",
+    "climax": "First, he told Perry White and Jimmy Olsen privately—where Jimmy admitted he'd guessed years ago. Then Superman stepped onto a global podium beside Lois Lane, took off his glasses on live television, and declared: I am Kal-El, and I am Clark Kent.",
+    "loop_cta": "Should Superman keep a secret identity or stay public forever? Drop your pick below—because—"
+  },
+  "title": "The Day Superman Revealed He Was Clark Kent On Live TV... 📰 #shorts #dccomics",
+  "hashtags": ["#dccomics", "#superman", "#clarkkent", "#dailyplanet", "#comics", "#shorts"],
+  "pinned_comment": "Jimmy Olsen admitting he knew the whole time was the best part of Clark's reveal 📰 Classic glasses or public ID? 👇"
+}

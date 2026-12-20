@@ -1,0 +1,22 @@
+{
+  "id": "batman-beats-reverse-flash-button",
+  "universe": "DC",
+  "issue": "Batman #21 (The Button)",
+  "voice": "am_michael",
+  "hook_banner": "REVERSE-FLASH BEAT BATMAN FOR 60 SECONDS?!",
+  "shock_tag": "*THE BUTTON*",
+  "redacted_hook": true,
+  "cover_style": "shock_banner",
+  "youtube_query": "Batman The Button Reverse Flash Batcave Comicstorian",
+  "hook_keywords": ["minute", "batcave", "button", "letter", "blood", "thawne"],
+  "backstory_keywords": ["barry", "flash", "watchdog", "manhattan", "timer", "ripped"],
+  "script": {
+    "hook": "Wait—what happened when Reverse-Flash ambushed Batman alone in the Batcave with sixty seconds on the clock?!",
+    "backstory": "To see one of the most brutal one-minute beatdowns in DC Rebirth, look at Batman investigating the Watchmen smiley button inside his cave. Barry Allen promised he'd arrive in sixty seconds—until Eobard Thawne showed up first.",
+    "climax": "Reverse-Flash tore Thomas Wayne's priceless letter right in front of Bruce's eyes and battered Batman at super-speed—until Bruce stabbed Thawne's foot with a batarang to stall for seconds. Thawne vanished chasing the button's cosmic trail, and returned moments later screaming 'God!' before disintegrating.",
+    "loop_cta": "How did Batman even survive sixty seconds against Reverse-Flash? Drop your take below—because—"
+  },
+  "title": "60 Seconds Alone With Reverse-Flash In The Batcave... ⚡ #shorts #dccomics",
+  "hashtags": ["#dccomics", "#batman", "#reverseflash", "#thebutton", "#comics", "#shorts"],
+  "pinned_comment": "Tearing up Thomas Wayne's letter right in Bruce's face was pure Reverse-Flash evil ⚡ Favorite Rebirth issue? 👇"
+}

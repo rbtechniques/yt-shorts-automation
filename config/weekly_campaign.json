@@ -1,0 +1,131 @@
+{
+  "campaign_id": "ultimate-comics-1week-20261214",
+  "enabled": true,
+  "timezone": "Asia/Kolkata",
+  "start_at": "2026-12-14T19:00:00+05:30",
+  "end_at": "2026-12-21T23:59:59+05:30",
+  "slots_per_day": 3,
+  "max_uploads": 21,
+  "runs": [
+    {
+      "job_id": "20261214_191128_civil-war-captain-america-dies",
+      "story_id": "civil-war-captain-america-dies",
+      "universe": "Marvel",
+      "video_id": "jJWk7U5KnmM",
+      "shorts_url": "https://youtube.com/shorts/jJWk7U5KnmM",
+      "uploaded_at": "2026-12-14T13:47:49.434189+00:00"
+    },
+    {
+      "job_id": "20261214_222732_batman-endgame-joker-death",
+      "story_id": "batman-endgame-joker-death",
+      "universe": "DC",
+      "video_id": "2iQiSoBA5t0",
+      "shorts_url": "https://youtube.com/shorts/2iQiSoBA5t0",
+      "uploaded_at": "2026-12-14T17:03:50.253760+00:00"
+    },
+    {
+      "job_id": "20261215_171757_spiderman-vs-morlun-the-other",
+      "story_id": "spiderman-vs-morlun-the-other",
+      "universe": "Marvel",
+      "video_id": "LPH3r4jLiUE",
+      "shorts_url": "https://youtube.com/shorts/LPH3r4jLiUE",
+      "uploaded_at": "2026-12-15T11:55:06.812404+00:00"
+    },
+    {
+      "job_id": "20261215_172122_spiderman-vs-morlun-the-other",
+      "story_id": "spiderman-vs-morlun-the-other",
+      "universe": "Marvel",
+      "video_id": "xqtUPcoY3Xg",
+      "shorts_url": "https://youtube.com/shorts/xqtUPcoY3Xg",
+      "uploaded_at": "2026-12-15T11:57:19.320384+00:00"
+    },
+    {
+      "job_id": "20261215_232054_injustice-black-canary-vs-superman",
+      "story_id": "injustice-black-canary-vs-superman",
+      "universe": "DC",
+      "video_id": "Mc4jkmJTmIs",
+      "shorts_url": "https://youtube.com/shorts/Mc4jkmJTmIs",
+      "uploaded_at": "2026-12-15T17:55:33.885048+00:00"
+    },
+    {
+      "job_id": "20261216_123242_superior-spiderman-jaw-punch",
+      "story_id": "superior-spiderman-jaw-punch",
+      "universe": "Marvel",
+      "video_id": "BgWfmGD29HA",
+      "shorts_url": "https://youtube.com/shorts/BgWfmGD29HA",
+      "uploaded_at": "2026-12-16T07:09:14.613080+00:00"
+    },
+    {
+      "job_id": "20261216_221704_superboy-prime-punches-reality",
+      "story_id": "superboy-prime-punches-reality",
+      "universe": "DC",
+      "video_id": "9e26ZcSeeks",
+      "shorts_url": "https://youtube.com/shorts/9e26ZcSeeks",
+      "uploaded_at": "2026-12-16T16:52:29.593841+00:00"
+    },
+    {
+      "job_id": "20261217_135033_thanos-imperative-nova-star-lord",
+      "story_id": "thanos-imperative-nova-star-lord",
+      "universe": "Marvel",
+      "video_id": "ADRDuVpfuJY",
+      "shorts_url": "https://youtube.com/shorts/ADRDuVpfuJY",
+      "uploaded_at": "2026-12-17T08:28:27.346627+00:00"
+    },
+    {
+      "job_id": "20261217_211559_superman-all-star-regan-roof",
+      "story_id": "superman-all-star-regan-roof",
+      "universe": "DC",
+      "video_id": "y1vgQuXzGbQ",
+      "shorts_url": "https://youtube.com/shorts/y1vgQuXzGbQ",
+      "uploaded_at": "2026-12-17T15:53:00.421333+00:00"
+    },
+    {
+      "job_id": "20261218_195725_thanos-snap-infinity-gauntlet",
+      "story_id": "thanos-snap-infinity-gauntlet",
+      "universe": "Marvel",
+      "video_id": "WgJwQe4yYKw",
+      "shorts_url": "https://youtube.com/shorts/WgJwQe4yYKw",
+      "uploaded_at": "2026-12-18T14:39:44.605831+00:00"
+    },
+    {
+      "job_id": "20261218_224031_superman-death-of-supergirl-crisis",
+      "story_id": "superman-death-of-supergirl-crisis",
+      "universe": "DC",
+      "video_id": "rMfyrd-WjGY",
+      "shorts_url": "https://youtube.com/shorts/rMfyrd-WjGY",
+      "uploaded_at": "2026-12-18T17:24:38.241743+00:00"
+    },
+    {
+      "job_id": "20261219_182212_thanos-wins-ghost-rider-baby-thanos",
+      "story_id": "thanos-wins-ghost-rider-baby-thanos",
+      "universe": "Marvel",
+      "video_id": "lN7N6UutsLs",
+      "shorts_url": "https://youtube.com/shorts/lN7N6UutsLs",
+      "uploaded_at": "2026-12-19T13:09:35.582765+00:00"
+    },
+    {
+      "job_id": "20261219_182905_thanos-wins-ghost-rider-baby-thanos",
+      "story_id": "thanos-wins-ghost-rider-baby-thanos",
+      "universe": "Marvel",
+      "video_id": "0jud1Qmtgpc",
+      "shorts_url": "https://youtube.com/shorts/0jud1Qmtgpc",
+      "uploaded_at": "2026-12-19T13:16:42.714878+00:00"
+    },
+    {
+      "job_id": "20261220_112222_superman-for-the-man-who-has-everything",
+      "story_id": "superman-for-the-man-who-has-everything",
+      "universe": "DC",
+      "video_id": "mw8aUMf1MpM",
+      "shorts_url": "https://youtube.com/shorts/mw8aUMf1MpM",
+      "uploaded_at": "2026-12-20T06:00:45.769640+00:00"
+    },
+    {
+      "job_id": "20261220_130708_superman-executes-zod-pocket-universe",
+      "story_id": "superman-executes-zod-pocket-universe",
+      "universe": "DC",
+      "video_id": "XzeMjrI6QcQ",
+      "shorts_url": "https://youtube.com/shorts/XzeMjrI6QcQ",
+      "uploaded_at": "2026-12-20T07:44:51.111043+00:00"
+    }
+  ]
+}
