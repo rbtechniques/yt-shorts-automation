@@ -565,12 +565,12 @@ def _generate_ass_subtitles(storyboard: dict[str, Any], out_ass: Path) -> Path:
 ScriptType: v4.00+
 PlayResX: 1080
 PlayResY: 1920
-WrapStyle: 2
+WrapStyle: 0
 ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Social,Impact,72,&H0018D8FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,1.2,0,1,5,3,2,50,50,460,1
+Style: Social,Liberation Sans,62,&H0018D8FF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0.8,0,1,5,3,2,80,80,435,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
