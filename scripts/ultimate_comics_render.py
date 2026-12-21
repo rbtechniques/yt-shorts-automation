@@ -113,11 +113,15 @@ def clean_comic_panel_image(src_path: Path, out_path: Path) -> Path:
     h, w, _ = arr.shape
 
     # Mask out bottom-right watermark corner (16% width x 22% height) when measuring sharpness
+    if h < 16 or w < 16:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        rgb.save(out_path)
+        return out_path
     gray = arr.mean(axis=2)
     dy_map = np.abs(np.diff(gray, axis=0))
     dx_map = np.abs(np.diff(gray, axis=1))
-    wm_y = int(h * 0.78)
-    wm_x = int(w * 0.84)
+    wm_y = max(2, int(h * 0.78))
+    wm_x = max(2, int(w * 0.84))
     dy_map[wm_y - 1:, wm_x:] = 0.0
     dx_map[wm_y:, wm_x - 1:] = 0.0
 
@@ -449,30 +453,37 @@ def _render_segment(
 
 
 def _build_master_audio(storyboard: dict[str, Any], total_dur: float, work_dir: Path) -> Path:
-    tts_tracks = storyboard.get("tts_tracks", [])
+    tts_tracks = [t for t in storyboard.get("tts_tracks", []) if Path(t["path"]).exists()]
     voice_bus = work_dir / "voice_bus.wav"
-    v_inputs: list[str] = []
-    v_fc: list[str] = []
-    for i, t in enumerate(tts_tracks):
-        v_inputs.extend(["-i", str(t["path"])])
-        delay_ms = max(0, int(round(float(t["at"]) * 1000)))
+    if not tts_tracks:
+        _run([
+            "ffmpeg", "-y", "-v", "error",
+            "-f", "lavfi", "-i", f"anullsrc=r=48000:cl=stereo:d={total_dur:.4f}",
+            str(voice_bus),
+        ], desc="empty voice bus")
+    else:
+        v_inputs: list[str] = []
+        v_fc: list[str] = []
+        for i, t in enumerate(tts_tracks):
+            v_inputs.extend(["-i", str(t["path"])])
+            delay_ms = max(0, int(round(float(t["at"]) * 1000)))
+            v_fc.append(
+                f"[{i}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
+                f"afade=t=in:st=0:d=0.03,adelay={delay_ms}|{delay_ms}[v{i}]"
+            )
+        v_mix = "".join(f"[v{i}]" for i in range(len(tts_tracks)))
         v_fc.append(
-            f"[{i}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
-            f"afade=t=in:st=0:d=0.03,adelay={delay_ms}|{delay_ms}[v{i}]"
+            f"{v_mix}amix=inputs={len(tts_tracks)}:normalize=0,"
+            f"apad=whole_dur={total_dur:.4f},atrim=0:{total_dur:.4f},"
+            f"highpass=f=90,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=3.5,"
+            f"equalizer=f=9000:t=q:w=2:g=2,"
+            f"acompressor=threshold=-16dB:ratio=3.5:attack=4:release=40,volume=1.35[vbus]"
         )
-    v_mix = "".join(f"[v{i}]" for i in range(len(tts_tracks)))
-    v_fc.append(
-        f"{v_mix}amix=inputs={len(tts_tracks)}:normalize=0,"
-        f"apad=whole_dur={total_dur:.4f},atrim=0:{total_dur:.4f},"
-        f"highpass=f=90,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=3.5,"
-        f"equalizer=f=9000:t=q:w=2:g=2,"
-        f"acompressor=threshold=-16dB:ratio=3.5:attack=4:release=40,volume=1.35[vbus]"
-    )
-    _run([
-        "ffmpeg", "-y", "-v", "error", *v_inputs,
-        "-filter_complex", ";".join(v_fc),
-        "-map", "[vbus]", "-ar", "48000", "-ac", "2", str(voice_bus)
-    ], desc="voice bus")
+        _run([
+            "ffmpeg", "-y", "-v", "error", *v_inputs,
+            "-filter_complex", ";".join(v_fc),
+            "-map", "[vbus]", "-ar", "48000", "-ac", "2", str(voice_bus)
+        ], desc="voice bus")
 
     sfx_events = [s for s in storyboard.get("sfx_events", []) if Path(s["path"]).exists()]
     sfx_bus = work_dir / "sfx_bus.wav"
@@ -533,20 +544,26 @@ def _build_master_audio(storyboard: dict[str, Any], total_dur: float, work_dir: 
     p1 = subprocess.run([
         "ffmpeg", "-y", "-i", str(pre_norm),
         "-af", "loudnorm=I=-14:TP=-1.0:LRA=9:print_format=json",
-        "-f", "null", "NUL"
+        "-f", "null", os.devnull
     ], capture_output=True, text=True)
     master_wav = work_dir / "master_audio.wav"
-    m = re.search(r"\{[\s\S]*\}", p1.stderr)
-    if m:
-        stats = json.loads(m.group(0))
-        af_p2 = (
-            f"loudnorm=I=-14:TP=-1.0:LRA=9:"
-            f"measured_I={stats['input_i']}:measured_TP={stats['input_tp']}:"
-            f"measured_LRA={stats['input_lra']}:measured_thresh={stats['input_thresh']}:"
-            f"offset={stats['target_offset']}:linear=true"
-        )
-    else:
-        af_p2 = "loudnorm=I=-14:TP=-1.0:LRA=9"
+    af_p2 = "loudnorm=I=-14:TP=-1.0:LRA=9"
+    if p1.returncode == 0:
+        matches = re.findall(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr)
+        if matches:
+            try:
+                stats = json.loads(matches[-1])
+                keys = ("input_i", "input_tp", "input_lra", "input_thresh", "target_offset")
+                vals = [float(stats[k]) for k in keys]
+                if all(math.isfinite(v) for v in vals):
+                    af_p2 = (
+                        f"loudnorm=I=-14:TP=-1.0:LRA=9:"
+                        f"measured_I={stats['input_i']}:measured_TP={stats['input_tp']}:"
+                        f"measured_LRA={stats['input_lra']}:measured_thresh={stats['input_thresh']}:"
+                        f"offset={stats['target_offset']}:linear=true"
+                    )
+            except Exception:
+                pass
     _run([
         "ffmpeg", "-y", "-v", "error", "-i", str(pre_norm),
         "-af", af_p2, "-ar", "48000", "-ac", "2", str(master_wav)
@@ -585,9 +602,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         chunks = []
         for w in words:
             txt = str(w["word"]).strip()
-            low = re.sub(r"[^a-z]", "", txt.lower())
-            if low in PROPER_NOUN_FIXES and PROPER_NOUN_FIXES[low]:
-                txt = PROPER_NOUN_FIXES[low]
+            m_tok = re.match(r"^([^A-Za-z0-9]*)([A-Za-z0-9'-]+)([^A-Za-z0-9]*)$", txt)
+            if m_tok:
+                lead, core, trail = m_tok.groups()
+                low = re.sub(r"[^a-z]", "", core.lower())
+                if low in PROPER_NOUN_FIXES and PROPER_NOUN_FIXES[low]:
+                    txt = f"{lead}{PROPER_NOUN_FIXES[low]}{trail}"
             txt = txt.upper()
             if not txt:
                 continue
@@ -654,10 +674,14 @@ def render_ultimate_storyboard(storyboard: dict[str, Any], out_mp4: Path, work_d
 
     total_dur = round(t_cur, 4)
 
+    def _concat_line(p: Path) -> str:
+        esc = p.as_posix().replace("'", "'\\''")
+        return f"file '{esc}'"
+
     # 3. Assemble timeline with smoothleft xfade between Act 1 -> Act 2 (compensating duration by +0.24s)
     if xfade_idx is not None and xfade_idx >= 1 and len(seg_paths) > xfade_idx:
         act1_txt = work_dir / "act1.txt"
-        act1_txt.write_text("\n".join(f"file '{p.as_posix()}'" for p in seg_paths[:xfade_idx]), encoding="utf-8")
+        act1_txt.write_text("\n".join(_concat_line(p) for p in seg_paths[:xfade_idx]), encoding="utf-8")
         act1_mp4 = work_dir / "act1.mp4"
         _run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(act1_txt), "-c", "copy", str(act1_mp4)], "concat act1")
 
@@ -685,7 +709,7 @@ def render_ultimate_storyboard(storyboard: dict[str, Any], out_mp4: Path, work_d
         final_list = seg_paths
 
     all_txt = work_dir / "concat_all.txt"
-    all_txt.write_text("\n".join(f"file '{p.as_posix()}'" for p in final_list), encoding="utf-8")
+    all_txt.write_text("\n".join(_concat_line(p) for p in final_list), encoding="utf-8")
     base_video = work_dir / "base_video.mp4"
     _run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(all_txt), "-c", "copy", str(base_video)], "concat base video")
 
@@ -695,7 +719,7 @@ def render_ultimate_storyboard(storyboard: dict[str, Any], out_mp4: Path, work_d
     # 5. UI overlays + retention progress bar + ASS karaoke captions LAST
     hook_png, cta_png, phase_overlays, pstrip_png = _render_ui_overlays(storyboard, ui_dir)
     ass_path = _generate_ass_subtitles(storyboard, work_dir / "captions.ass")
-    ass_esc = str(ass_path).replace("\\", "/").replace(":", "\\:")
+    ass_esc = str(ass_path).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
 
     inputs = ["-i", str(base_video)]
     fc_parts = [f"[0:v]trim=0:{total_dur:.4f},setpts=PTS-STARTPTS[cur0]"]

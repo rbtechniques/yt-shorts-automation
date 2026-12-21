@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
@@ -18,7 +19,17 @@ _MODEL = None
 def get_model(size: str = "tiny.en") -> WhisperModel:
     global _MODEL
     if _MODEL is None:
-        _MODEL = WhisperModel(size, device="cpu", compute_type="int8")
+        last_exc: Exception | None = None
+        for attempt in range(1, 4):
+            try:
+                _MODEL = WhisperModel(size, device="cpu", compute_type="int8")
+                break
+            except Exception as exc:
+                last_exc = exc
+                if attempt < 3:
+                    time.sleep(2 * attempt)
+        if _MODEL is None and last_exc is not None:
+            raise last_exc
     return _MODEL
 
 
@@ -44,19 +55,28 @@ def transcribe_words(media_path: str | Path, model_size: str = "tiny.en") -> dic
     audio = _decode_16k_mono(media_path)
     if len(audio) < 1600:
         return {"language": "en", "duration": 0.0, "text": "", "words": []}
-    segments, info = model.transcribe(audio, word_timestamps=True, vad_filter=True)
-    words = []
-    full_text = []
-    for seg in segments:
-        full_text.append(seg.text.strip())
-        for w in seg.words or []:
-            tok = w.word.strip()
-            if tok:
-                words.append({
-                    "word": tok,
-                    "start": round(float(w.start), 3),
-                    "end": round(float(w.end), 3),
-                })
+
+    def _run_pass(use_vad: bool) -> tuple[list[dict], list[str], object]:
+        segments, info = model.transcribe(audio, word_timestamps=True, vad_filter=use_vad)
+        words_out: list[dict] = []
+        full_text_out: list[str] = []
+        for seg in segments:
+            full_text_out.append(seg.text.strip())
+            for w in seg.words or []:
+                tok = w.word.strip()
+                if tok:
+                    words_out.append({
+                        "word": tok,
+                        "start": round(float(w.start), 3),
+                        "end": round(float(w.end), 3),
+                    })
+        return words_out, full_text_out, info
+
+    words, full_text, info = _run_pass(use_vad=True)
+    if not words and len(audio) >= 4800:
+        # VAD can aggressively strip fast/short synthetic speech; retry without VAD
+        words, full_text, info = _run_pass(use_vad=False)
+
     return {
         "language": info.language,
         "duration": round(float(info.duration), 3),

@@ -17,7 +17,9 @@ def load_campaign() -> dict[str, Any]:
 
 
 def save_campaign(data: dict[str, Any]) -> None:
-    CAMPAIGN_PATH.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    tmp = CAMPAIGN_PATH.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    tmp.replace(CAMPAIGN_PATH)
 
 
 def is_active(cfg: dict[str, Any]) -> tuple[bool, str]:
@@ -31,6 +33,8 @@ def is_active(cfg: dict[str, Any]) -> tuple[bool, str]:
     if end_at_raw:
         now = datetime.now().astimezone()
         end_at = datetime.fromisoformat(end_at_raw)
+        if end_at.tzinfo is None:
+            end_at = end_at.astimezone()
         if now > end_at:
             return False, f"past end_at ({end_at_raw})"
     if max_u is not None and int(max_u) > 0:
@@ -57,16 +61,21 @@ def _matches_topic_focus(story: dict[str, Any], focus: dict[str, Any]) -> bool:
 
 def _load_all_stories() -> list[tuple[str, dict[str, Any]]]:
     items: list[tuple[str, dict[str, Any]]] = []
+    seen_ids: set[str] = set()
     if STORIES_CONFIG.exists():
         for s in json.loads(STORIES_CONFIG.read_text(encoding="utf-8")).get("stories", []):
-            if s.get("id"):
+            sid = s.get("id")
+            if sid and sid not in seen_ids:
+                seen_ids.add(sid)
                 items.append((str(STORIES_CONFIG), s))
     if BATCH_STORIES_DIR.exists():
         for p in sorted(BATCH_STORIES_DIR.glob("*.json")):
             if p.name.endswith("_meta.json"):
                 continue
             s = json.loads(p.read_text(encoding="utf-8"))
-            if s.get("id"):
+            sid = s.get("id")
+            if sid and sid not in seen_ids:
+                seen_ids.add(sid)
                 items.append((str(p), s))
     return items
 
@@ -225,6 +234,17 @@ def record_upload(cfg: dict[str, Any], meta_path: Path) -> dict[str, Any]:
     up = meta.get("upload", {})
     if up.get("status") != "uploaded":
         raise RuntimeError(f"Cannot record non-uploaded meta: {meta_path}")
+    runs = cfg.setdefault("runs", [])
+    job_id = meta["job_id"]
+    video_id = up.get("video_id")
+    existing = next(
+        (r for r in runs if (video_id and r.get("video_id") == video_id) or r.get("job_id") == job_id),
+        None,
+    )
+    if existing is not None:
+        active, reason = is_active(cfg)
+        return {"recorded": existing, "already_recorded": True, "active": active, "status": reason}
+
     focus = cfg.get("topic_focus") or {}
     stories_by_id = {s["id"]: s for _, s in _load_all_stories()}
     probe = dict(stories_by_id.get(meta["story_id"], {}))
@@ -235,15 +255,15 @@ def record_upload(cfg: dict[str, Any], meta_path: Path) -> dict[str, Any]:
     matched_topic = focus.get("name") if (focus.get("keywords") and _matches_topic_focus(probe, focus)) else None
 
     entry = {
-        "job_id": meta["job_id"],
+        "job_id": job_id,
         "story_id": meta["story_id"],
         "universe": meta.get("universe"),
         "topic_focus": matched_topic,
-        "video_id": up.get("video_id"),
+        "video_id": video_id,
         "shorts_url": up.get("shorts_url"),
         "uploaded_at": up.get("uploaded_at"),
     }
-    cfg.setdefault("runs", []).append(entry)
+    runs.append(entry)
     save_campaign(cfg)
     active, reason = is_active(cfg)
     return {"recorded": entry, "active": active, "status": reason}

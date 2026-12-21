@@ -37,12 +37,35 @@ def make_qa_grid(video_path: Path, out_png: Path, duration: float) -> Path:
     return out_png
 
 
+def _atomic_write_json(path: Path, data: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    tmp.replace(path)
+
+
+def _story_already_in_campaign(story_id: str) -> dict[str, Any] | None:
+    campaign_p = ROOT / "config" / "weekly_campaign.json"
+    if not campaign_p.exists():
+        return None
+    try:
+        cfg = json.loads(campaign_p.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    for r in cfg.get("runs", []):
+        if r.get("story_id") == story_id:
+            return r
+    return None
+
+
 def _pick_story(story_id: str | None, universe: str, custom_json: str | None) -> dict[str, Any]:
     if custom_json:
         p = Path(custom_json)
         if p.exists():
             return json.loads(p.read_text(encoding="utf-8"))
-        return json.loads(custom_json)
+        if custom_json.strip().startswith("{"):
+            return json.loads(custom_json)
+        raise FileNotFoundError(f"Custom story JSON file not found: {custom_json}")
 
     cfg = json.loads(STORIES_CONFIG.read_text(encoding="utf-8"))
     stories = cfg["stories"]
@@ -113,7 +136,12 @@ def run_comic_job(
 ) -> dict[str, Any]:
     cfg = json.loads(STORIES_CONFIG.read_text(encoding="utf-8")) if STORIES_CONFIG.exists() else {}
     story = _pick_story(story_id, universe, custom_json)
-    job_id = datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + story["id"]
+    base_job_id = datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + story["id"]
+    job_id = base_job_id
+    suffix = 1
+    while (ROOT / "work" / job_id).exists() or (ROOT / "output" / f"{job_id}_meta.json").exists():
+        suffix += 1
+        job_id = f"{base_job_id}_{suffix}"
     work_dir = ROOT / "work" / job_id
     work_dir.mkdir(parents=True, exist_ok=True)
 
@@ -148,6 +176,8 @@ def run_comic_job(
         dur = tts_kokoro.synthesize(text, wav_path, voice=voice, speed=speed)
         tx = transcribe_words.transcribe_words(wav_path, model_size="tiny.en")
         words = tx.get("words", [])
+        if not words:
+            print(f"WARN: Whisper returned 0 caption words for segment '{seg_name}' ({dur}s).", file=sys.stderr, flush=True)
         beats = transcribe_words.group_caption_beats(words, max_words=3, max_gap=0.45)
 
         seg_start = round(cur_t, 3)
@@ -321,7 +351,7 @@ def run_comic_job(
     }
 
     sb_path = work_dir / "storyboard.json"
-    sb_path.write_text(json.dumps(storyboard, indent=2), encoding="utf-8")
+    _atomic_write_json(sb_path, storyboard)
 
     print("[4/7] Rendering shock thumbnails & 1080x1920 30fps Short...", flush=True)
     out_thumb_land = ROOT / "output" / f"{job_id}_thumb.jpg"
@@ -356,13 +386,8 @@ def run_comic_job(
     ).strip()
     tags = [h.lstrip("#") for h in story.get("hashtags", ["shorts", "comics", "marvel", "dccomics", "viral"])]
 
-    comics_panels.mark_story_used(
-        story["id"],
-        panel_data.get("video_ids", []),
-        {"job_id": job_id, "story_id": story["id"], "out_mp4": str(out_mp4)},
-    )
-
     upload_result: dict[str, Any] = {"status": "skipped"}
+    upload_exc: Exception | None = None
     if not skip_upload:
         print("[6/7] Uploading Comic Short to YouTube...", flush=True)
         try:
@@ -377,10 +402,16 @@ def run_comic_job(
                 publish_at=publish_at,
             )
             upload_result["status"] = "uploaded"
+            comics_panels.mark_story_used(
+                story["id"],
+                panel_data.get("video_ids", []),
+                {"job_id": job_id, "story_id": story["id"], "out_mp4": str(out_mp4)},
+            )
         except Exception as exc:
+            upload_exc = exc
             upload_result = {"status": "auth_required_or_error", "error": str(exc)}
     else:
-        print("[6/7] Skipping upload (--skip-upload).", flush=True)
+        print("[6/7] Skipping upload (--skip-upload); story NOT marked used yet.", flush=True)
 
     if upload_result.get("status") == "uploaded":
         print("[7/7] Deleting used intermediate files after YouTube upload...", flush=True)
@@ -411,11 +442,14 @@ def run_comic_job(
         "tags": tags,
         "pinned_comment": story.get("pinned_comment", ""),
         "sources": panel_data.get("source_urls", []),
+        "video_ids": panel_data.get("video_ids", []),
         "upload": upload_result,
         "cleanup": cleanup_result,
     }
-    meta_out.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    _atomic_write_json(meta_out, summary)
     print(json.dumps(summary, indent=2))
+    if upload_exc is not None:
+        raise RuntimeError(f"YouTube upload failed (metadata saved to {meta_out}): {upload_exc}") from upload_exc
     return summary
 
 
@@ -426,6 +460,7 @@ def upload_from_meta(
     publish_at: str | None = None,
     keep_work: bool = False,
     delete_output: bool = False,
+    force: bool = False,
 ) -> dict[str, Any]:
     """Upload a previously QA-verified Short from its *_meta.json and run post-upload cleanup."""
     mp = Path(meta_path)
@@ -436,7 +471,18 @@ def upload_from_meta(
     if meta.get("upload", {}).get("status") == "uploaded":
         raise RuntimeError(f"Short already uploaded for {mp.name}: {meta['upload'].get('shorts_url')}")
 
+    if not force:
+        dup = _story_already_in_campaign(meta["story_id"])
+        if dup is not None:
+            raise RuntimeError(
+                f"Story '{meta['story_id']}' is already recorded in weekly_campaign.json "
+                f"({dup.get('shorts_url')}). Refusing duplicate upload (pass --force to override)."
+            )
+
     out_mp4 = Path(meta["output_mp4"])
+    if not out_mp4.exists():
+        raise FileNotFoundError(f"Rendered video missing: {out_mp4}")
+
     thumb_land = Path(meta["thumbnail_landscape"]) if meta.get("thumbnail_landscape") else None
     thumb_vert = Path(meta["thumbnail_vertical"]) if meta.get("thumbnail_vertical") else None
     qa_png = Path(meta["qa_grid"]) if meta.get("qa_grid") else None
@@ -459,6 +505,12 @@ def upload_from_meta(
     )
     upload_result["status"] = "uploaded"
 
+    comics_panels.mark_story_used(
+        meta["story_id"],
+        meta.get("video_ids", []),
+        {"job_id": meta["job_id"], "story_id": meta["story_id"], "out_mp4": str(out_mp4)},
+    )
+
     print("[2/2] Deleting used intermediate files after YouTube upload...", flush=True)
     cleanup_result = youtube_upload.cleanup_used_files(
         work_dir,
@@ -470,7 +522,7 @@ def upload_from_meta(
 
     meta["upload"] = upload_result
     meta["cleanup"] = cleanup_result
-    mp.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    _atomic_write_json(mp, meta)
     print(json.dumps(meta, indent=2))
     return meta
 
@@ -490,6 +542,7 @@ if __name__ == "__main__":
     parser.add_argument("--keep-work", action="store_true", help="Keep work/<job_id>/ intermediate files after upload")
     parser.add_argument("--delete-output", action="store_true", help="Also delete rendered output MP4/thumbnails/QA after upload")
     parser.add_argument("--style", choices=["ultimate", "classic"], default="ultimate", help="Rendering pipeline style")
+    parser.add_argument("--force", action="store_true", help="Override duplicate-story check in --upload-meta")
     args = parser.parse_args()
 
     if args.upload_meta:
@@ -499,6 +552,7 @@ if __name__ == "__main__":
             publish_at=args.publish_at,
             keep_work=args.keep_work,
             delete_output=args.delete_output,
+            force=args.force,
         )
     else:
         run_comic_job(

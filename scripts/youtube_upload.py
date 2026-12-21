@@ -36,26 +36,85 @@ def _decode_secret_env(var_name: str) -> str | None:
         return raw
 
 
+def _atomic_write_text(path: Path, text: str, mode: int | None = None) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    if mode is not None:
+        os.chmod(tmp, mode)
+    tmp.replace(path)
+
+
+def _sanitize_tags(tags: list[str]) -> list[str]:
+    clean: list[str] = []
+    total_len = 0
+    for raw in tags:
+        t = str(raw).replace("<", "").replace(">", "").strip()
+        if not t or t.lower() in {c.lower() for c in clean}:
+            continue
+        if len(clean) >= 15:
+            break
+        if total_len + len(t) > 480:
+            continue
+        clean.append(t)
+        total_len += len(t) + 1
+    return clean
+
+
+def _load_creds_safe() -> Credentials | None:
+    if TOKEN_FILE.exists():
+        try:
+            return Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
+        except Exception as exc:
+            print(f"WARN: Failed to read {TOKEN_FILE}: {exc}; trying YOUTUBE_TOKEN_JSON.", file=sys.stderr, flush=True)
+    token_env = _decode_secret_env("YOUTUBE_TOKEN_JSON")
+    if token_env:
+        try:
+            return Credentials.from_authorized_user_info(json.loads(token_env), SCOPES)
+        except Exception as exc:
+            print(f"WARN: Failed to parse YOUTUBE_TOKEN_JSON: {exc}", file=sys.stderr, flush=True)
+    return None
+
+
 def get_credentials(allow_interactive: bool = False, force_reauth: bool = False) -> Credentials:
-    creds = None
-    if not force_reauth and TOKEN_FILE.exists():
-        creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
-    elif not force_reauth:
-        token_env = _decode_secret_env("YOUTUBE_TOKEN_JSON")
-        if token_env:
-            creds = Credentials.from_authorized_user_info(json.loads(token_env), SCOPES)
+    import time
+
+    creds = None if force_reauth else _load_creds_safe()
 
     if not force_reauth and creds and creds.valid:
         return creds
 
     if not force_reauth and creds and creds.expired and creds.refresh_token:
-        creds.refresh(Request())
-        try:
-            TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
-            TOKEN_FILE.write_text(creds.to_json(), encoding="utf-8")
-        except OSError:
-            pass
-        return creds
+        last_exc: Exception | None = None
+        for attempt in range(1, 4):
+            try:
+                creds.refresh(Request())
+                try:
+                    _atomic_write_text(TOKEN_FILE, creds.to_json(), mode=0o600)
+                except OSError:
+                    pass
+                return creds
+            except Exception as exc:
+                last_exc = exc
+                if attempt < 3:
+                    time.sleep(2 * attempt)
+        # If token.json was stale/revoked, try YOUTUBE_TOKEN_JSON before failing
+        token_env = _decode_secret_env("YOUTUBE_TOKEN_JSON")
+        if token_env and TOKEN_FILE.exists():
+            try:
+                env_creds = Credentials.from_authorized_user_info(json.loads(token_env), SCOPES)
+                if env_creds.expired and env_creds.refresh_token:
+                    env_creds.refresh(Request())
+                if env_creds.valid:
+                    _atomic_write_text(TOKEN_FILE, env_creds.to_json(), mode=0o600)
+                    return env_creds
+            except Exception:
+                pass
+        if not allow_interactive and last_exc is not None:
+            raise RuntimeError(
+                f"YouTube OAuth token refresh failed: {last_exc}. "
+                "Re-authorize locally and update YOUTUBE_TOKEN_JSON."
+            ) from last_exc
 
     if not allow_interactive:
         missing = []
@@ -74,8 +133,7 @@ def get_credentials(allow_interactive: bool = False, force_reauth: bool = False)
     if not CLIENT_SECRET.exists():
         secret_env = _decode_secret_env("YOUTUBE_CLIENT_SECRET_JSON")
         if secret_env:
-            CLIENT_SECRET.parent.mkdir(parents=True, exist_ok=True)
-            CLIENT_SECRET.write_text(secret_env, encoding="utf-8")
+            _atomic_write_text(CLIENT_SECRET, secret_env, mode=0o600)
         else:
             raise FileNotFoundError(
                 f"Missing {CLIENT_SECRET}. Download OAuth 2.0 Desktop Client JSON from Google Cloud Console "
@@ -84,8 +142,7 @@ def get_credentials(allow_interactive: bool = False, force_reauth: bool = False)
 
     flow = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRET), SCOPES)
     creds = flow.run_local_server(port=0, prompt="select_account consent")
-    TOKEN_FILE.parent.mkdir(parents=True, exist_ok=True)
-    TOKEN_FILE.write_text(creds.to_json(), encoding="utf-8")
+    _atomic_write_text(TOKEN_FILE, creds.to_json(), mode=0o600)
     return creds
 
 
@@ -110,6 +167,8 @@ def upload_short(
     thumbnail_path: Path | None = None,
     publish_at: str | None = None,
 ) -> dict:
+    import time
+
     if "#shorts" not in title.lower() and "#shorts" not in description.lower():
         title = f"{title} #shorts"
     if len(title) > 100:
@@ -132,7 +191,7 @@ def upload_short(
         "snippet": {
             "title": title,
             "description": description,
-            "tags": tags[:15],
+            "tags": _sanitize_tags(tags),
             "categoryId": category_id,
         },
         "status": status_body,
@@ -142,10 +201,26 @@ def upload_short(
     request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
 
     response = None
+    transient_err_count = 0
     while response is None:
-        status, response = request.next_chunk()
-        if status:
-            print(f"Upload progress: {int(status.progress() * 100)}%", flush=True)
+        try:
+            status, response = request.next_chunk(num_retries=5)
+            transient_err_count = 0
+            if status:
+                print(f"Upload progress: {int(status.progress() * 100)}%", flush=True)
+        except HttpError as exc:
+            if exc.resp.status in (500, 502, 503, 504) and transient_err_count < 5:
+                transient_err_count += 1
+                time.sleep(min(30, 2 ** transient_err_count))
+                continue
+            raise
+        except (OSError, TimeoutError) as exc:
+            if transient_err_count < 5:
+                transient_err_count += 1
+                print(f"WARN: Transient upload error ({exc}); retrying...", file=sys.stderr, flush=True)
+                time.sleep(min(30, 2 ** transient_err_count))
+                continue
+            raise
 
     vid = response["id"]
     thumb_status = "none"
@@ -154,7 +229,7 @@ def upload_short(
             youtube.thumbnails().set(
                 videoId=vid,
                 media_body=MediaFileUpload(str(thumbnail_path), mimetype="image/jpeg"),
-            ).execute()
+            ).execute(num_retries=3)
             thumb_status = "uploaded"
         except HttpError as exc:
             thumb_status = f"skipped ({exc.resp.status})"
@@ -172,12 +247,17 @@ def upload_short(
         "uploaded_at": datetime.now(timezone.utc).isoformat(),
     }
 
-    UPLOAD_HISTORY.parent.mkdir(parents=True, exist_ok=True)
     hist = []
     if UPLOAD_HISTORY.exists():
-        hist = json.loads(UPLOAD_HISTORY.read_text(encoding="utf-8"))
+        try:
+            hist = json.loads(UPLOAD_HISTORY.read_text(encoding="utf-8"))
+        except Exception:
+            hist = []
     hist.append(record)
-    UPLOAD_HISTORY.write_text(json.dumps(hist, indent=2), encoding="utf-8")
+    try:
+        _atomic_write_text(UPLOAD_HISTORY, json.dumps(hist, indent=2))
+    except Exception as exc:
+        print(f"WARN: Could not write {UPLOAD_HISTORY}: {exc}", file=sys.stderr, flush=True)
     return record
 
 

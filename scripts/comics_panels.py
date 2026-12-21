@@ -24,9 +24,17 @@ def _auth_opts() -> dict[str, Any]:
     opts: dict[str, Any] = {
         "js_runtimes": {"node": {}},
         "remote_components": ["ejs:github"],
+        "socket_timeout": 30,
+        "retries": 3,
+        "fragment_retries": 3,
     }
     if COOKIES_PATH.exists():
-        opts["cookiefile"] = str(COOKIES_PATH)
+        try:
+            txt = COOKIES_PATH.read_text(encoding="utf-8", errors="ignore")
+            if ("# Netscape" in txt or "\t" in txt) and len(txt.strip()) > 30:
+                opts["cookiefile"] = str(COOKIES_PATH)
+        except OSError:
+            pass
     return opts
 
 
@@ -38,23 +46,29 @@ def load_comics_history() -> dict[str, Any]:
 
 def save_comics_history(data: dict[str, Any]) -> None:
     HISTORY_PATH.parent.mkdir(parents=True, exist_ok=True)
-    HISTORY_PATH.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    tmp = HISTORY_PATH.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    tmp.replace(HISTORY_PATH)
 
 
 def mark_story_used(story_id: str, video_ids: list[str], job_info: dict[str, Any]) -> None:
     hist = load_comics_history()
-    s_ids = hist.get("used_story_ids", [])
+    s_ids = list(hist.get("used_story_ids", []))
     if story_id and story_id not in s_ids:
         s_ids.append(story_id)
-    hist["used_story_ids"] = s_ids[-200:]
+    hist["used_story_ids"] = s_ids[-2000:]
 
-    v_ids = set(hist.get("used_video_ids", []))
+    v_ids = list(hist.get("used_video_ids", []))
+    v_seen = set(v_ids)
     for v in video_ids:
-        if v:
-            v_ids.add(v)
-    hist["used_video_ids"] = list(v_ids)[-500:]
-    hist.setdefault("jobs", []).append(job_info)
-    hist["jobs"] = hist["jobs"][-200:]
+        if v and v not in v_seen:
+            v_ids.append(v)
+            v_seen.add(v)
+    hist["used_video_ids"] = v_ids[-2000:]
+    jobs = list(hist.get("jobs", []))
+    if not any(j.get("job_id") == job_info.get("job_id") for j in jobs):
+        jobs.append(job_info)
+    hist["jobs"] = jobs[-500:]
     save_comics_history(hist)
 
 
@@ -119,10 +133,13 @@ def _load_local_panels(local_dir: Path, work_panels_dir: Path) -> list[Path]:
     extract_dir = work_panels_dir / "cbz_unpacked"
     for cbz in sorted(local_dir.glob("*.cbz")):
         extract_dir.mkdir(parents=True, exist_ok=True)
+        base_resolved = extract_dir.resolve()
         with zipfile.ZipFile(cbz, "r") as zf:
             for member in sorted(zf.namelist()):
                 if Path(member).suffix.lower() in IMG_EXTS and not member.startswith("__MACOSX"):
-                    zf.extract(member, extract_dir)
+                    target = (extract_dir / member).resolve()
+                    if base_resolved in target.parents:
+                        zf.extract(member, extract_dir)
 
     raw_imgs: list[Path] = []
     for root_d in (local_dir, extract_dir):
@@ -360,7 +377,7 @@ def _search_comic_video(query: str, used_video_ids: set[str]) -> dict[str, Any]:
             for e in info.get("entries", []) or []:
                 vid = e.get("id")
                 dur = e.get("duration") or 0
-                if vid and 20 <= dur <= 1800:
+                if vid and (not dur or 20 <= dur <= 1800):
                     cands.append({
                         "id": vid,
                         "url": f"https://www.youtube.com/watch?v={vid}",
@@ -372,7 +389,7 @@ def _search_comic_video(query: str, used_video_ids: set[str]) -> dict[str, Any]:
         if not cands:
             raise RuntimeError(f"No suitable YouTube comic videos found for: {query}")
         cands.sort(key=lambda c: (-c["score"], -(c["views"])))
-        return cands[0]
+        return cands
 
 
 def fetch_story_panels(story: dict[str, Any], work_dir: Path, custom_panels_dir: Path | None = None) -> dict[str, Any]:
@@ -397,50 +414,79 @@ def fetch_story_panels(story: dict[str, Any], work_dir: Path, custom_panels_dir:
             "backstory_panels": [str(p) for p in backstory_panels],
             "climax_panels": [str(p) for p in climax_panels],
         }
+    if custom_panels_dir is not None:
+        raise RuntimeError(
+            f"Explicit --panels-dir '{custom_panels_dir}' produced only {len(local_panels)} usable panel(s); need at least 4."
+        )
 
-    # 2. YouTube comic panel extraction
+    # 2. YouTube comic panel extraction (try top ranked candidates on 403/bot-check)
     hist = load_comics_history()
     used_vids = set(hist.get("used_video_ids", []))
     yt_url = story.get("youtube_url")
     if yt_url:
         vid_match = re.search(r"(?:v=|shorts/|youtu\.be/)([A-Za-z0-9_-]{11})", yt_url)
         vid = vid_match.group(1) if vid_match else None
-        cand = {"id": vid, "url": yt_url, "title": story["id"], "duration": 180}
+        candidates = [{"id": vid, "url": yt_url, "title": story["id"], "duration": 180}]
     else:
-        cand = _search_comic_video(story["youtube_query"], used_vids)
+        candidates = _search_comic_video(story["youtube_query"], used_vids)[:5]
 
-    probe_opts = {**_auth_opts(), "quiet": True, "no_warnings": True, "skip_download": True}
-    with yt_dlp.YoutubeDL(probe_opts) as ydl:
-        info = ydl.extract_info(cand["url"], download=False)
-    total_dur = float(info.get("duration") or cand.get("duration") or 120.0)
-    vid = info.get("id") or cand["id"]
+    last_exc: Exception | None = None
+    dl_video: Path | None = None
+    cand: dict[str, Any] | None = None
+    info: dict[str, Any] = {}
+    vid = None
+    back_win = (0.0, 0.0)
+    climax_win = (0.0, 0.0)
 
-    back_win, climax_win = _find_transcript_windows(
-        vid,
-        total_dur,
-        story.get("hook_keywords", []),
-        story.get("backstory_keywords", []),
-    )
+    for cand_try in candidates:
+        try:
+            for stale in work_dir.glob("source_comic.*"):
+                stale.unlink(missing_ok=True)
+            probe_opts = {**_auth_opts(), "quiet": True, "no_warnings": True, "skip_download": True}
+            with yt_dlp.YoutubeDL(probe_opts) as ydl:
+                info_try = ydl.extract_info(cand_try["url"], download=False)
+            total_dur = float(info_try.get("duration") or cand_try.get("duration") or 120.0)
+            vid_try = info_try.get("id") or cand_try["id"]
+            bw, cw = _find_transcript_windows(
+                vid_try,
+                total_dur,
+                story.get("hook_keywords", []),
+                story.get("backstory_keywords", []),
+            )
+            dl_target = work_dir / "source_comic.mp4"
+            dl_opts = {
+                **_auth_opts(),
+                "quiet": True,
+                "no_warnings": True,
+                "format": "bestvideo[height<=1080][ext=mp4]/best[height<=1080][ext=mp4]/best",
+                "merge_output_format": "mp4",
+                "outtmpl": str(dl_target.with_suffix("")) + ".%(ext)s",
+                "download_ranges": download_range_func(None, [bw, cw]),
+                "force_keyframes_at_cuts": True,
+                "overwrites": True,
+            }
+            with yt_dlp.YoutubeDL(dl_opts) as ydl:
+                ydl.download([cand_try["url"]])
 
-    dl_video = work_dir / "source_comic.mp4"
-    dl_opts = {
-        **_auth_opts(),
-        "quiet": True,
-        "no_warnings": True,
-        "format": "bestvideo[height<=1080][ext=mp4]/best[height<=1080][ext=mp4]/best",
-        "merge_output_format": "mp4",
-        "outtmpl": str(dl_video.with_suffix("")) + ".%(ext)s",
-        "download_ranges": download_range_func(None, [back_win, climax_win]),
-        "force_keyframes_at_cuts": True,
-        "overwrites": True,
-    }
-    with yt_dlp.YoutubeDL(dl_opts) as ydl:
-        ydl.download([cand["url"]])
+            picked = dl_target if dl_target.exists() else None
+            if picked is None:
+                matches = [
+                    p for p in sorted(work_dir.glob("source_comic.*"))
+                    if p.suffix.lower() not in (".part", ".ytdl", ".temp") and not p.name.endswith(".part")
+                ]
+                if matches:
+                    picked = matches[0]
+            if picked is None or picked.stat().st_size < 10_000:
+                raise RuntimeError(f"Downloaded video missing or too small for {cand_try['url']}")
+            cand, info, vid, back_win, climax_win, dl_video = cand_try, info_try, vid_try, bw, cw, picked
+            break
+        except Exception as exc:
+            last_exc = exc
+            print(f"WARN: YouTube candidate failed ({cand_try['url']}): {exc}", flush=True)
+            continue
 
-    if not dl_video.exists():
-        matches = list(work_dir.glob("source_comic.*"))
-        if matches:
-            dl_video = matches[0]
+    if dl_video is None or cand is None:
+        raise RuntimeError(f"All YouTube candidates failed for '{story['id']}': {last_exc}")
 
     # Split extracted video roughly in half: first half = backstory, second half = climax
     probe_dur_res = subprocess.run(
@@ -466,7 +512,7 @@ def fetch_story_panels(story: dict[str, Any], work_dir: Path, custom_panels_dir:
     mid = max(1, len(all_frames) // 2)
     backstory_panels = all_frames[:mid]
     climax_panels = all_frames[mid:] if len(all_frames[mid:]) >= 2 else all_frames[-3:]
-    # Pick the highest-contrast/dramatic frame from climax as the hook/thumbnail shock panel
+    # Pick the middle climax frame as the hook/thumbnail shock panel
     hook_panel = climax_panels[-1] if len(climax_panels) == 1 else climax_panels[len(climax_panels) // 2]
 
     return {
