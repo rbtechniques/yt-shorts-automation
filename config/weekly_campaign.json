@@ -50,14 +50,6 @@
       "uploaded_at": "2026-12-15T11:55:06.812404+00:00"
     },
     {
-      "job_id": "20261215_172122_spiderman-vs-morlun-the-other",
-      "story_id": "spiderman-vs-morlun-the-other",
-      "universe": "Marvel",
-      "video_id": "xqtUPcoY3Xg",
-      "shorts_url": "https://youtube.com/shorts/xqtUPcoY3Xg",
-      "uploaded_at": "2026-12-15T11:57:19.320384+00:00"
-    },
-    {
       "job_id": "20261215_232054_injustice-black-canary-vs-superman",
       "story_id": "injustice-black-canary-vs-superman",
       "universe": "DC",
@@ -122,14 +114,6 @@
       "uploaded_at": "2026-12-19T13:09:35.582765+00:00"
     },
     {
-      "job_id": "20261219_182905_thanos-wins-ghost-rider-baby-thanos",
-      "story_id": "thanos-wins-ghost-rider-baby-thanos",
-      "universe": "Marvel",
-      "video_id": "0jud1Qmtgpc",
-      "shorts_url": "https://youtube.com/shorts/0jud1Qmtgpc",
-      "uploaded_at": "2026-12-19T13:16:42.714878+00:00"
-    },
-    {
       "job_id": "20261220_112222_superman-for-the-man-who-has-everything",
       "story_id": "superman-for-the-man-who-has-everything",
       "universe": "DC",
@@ -179,6 +163,28 @@
       "video_id": "5ZrL-CQpMzQ",
       "shorts_url": "https://youtube.com/shorts/5ZrL-CQpMzQ",
       "uploaded_at": "2026-12-21T17:05:36.745946+00:00"
+    }
+  ],
+  "duplicate_runs": [
+    {
+      "job_id": "20261215_172122_spiderman-vs-morlun-the-other",
+      "story_id": "spiderman-vs-morlun-the-other",
+      "universe": "Marvel",
+      "video_id": "xqtUPcoY3Xg",
+      "shorts_url": "https://youtube.com/shorts/xqtUPcoY3Xg",
+      "uploaded_at": "2026-12-15T11:57:19.320384+00:00",
+      "duplicate_of_video_id": "LPH3r4jLiUE",
+      "note": "Historical duplicate upload moved from runs to keep unique story count clean."
+    },
+    {
+      "job_id": "20261219_182905_thanos-wins-ghost-rider-baby-thanos",
+      "story_id": "thanos-wins-ghost-rider-baby-thanos",
+      "universe": "Marvel",
+      "video_id": "0jud1Qmtgpc",
+      "shorts_url": "https://youtube.com/shorts/0jud1Qmtgpc",
+      "uploaded_at": "2026-12-19T13:16:42.714878+00:00",
+      "duplicate_of_video_id": "lN7N6UutsLs",
+      "note": "Historical duplicate upload moved from runs to keep unique story count clean."
     }
   ]
 }

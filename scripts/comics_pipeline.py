@@ -175,7 +175,8 @@ def run_comic_job(
         wav_path = work_dir / f"tts_{seg_name}.wav"
         dur = tts_kokoro.synthesize(text, wav_path, voice=voice, speed=speed)
         tx = transcribe_words.transcribe_words(wav_path, model_size="tiny.en")
-        words = tx.get("words", [])
+        raw_words = tx.get("words", [])
+        words = transcribe_words.align_script_words(text, raw_words, audio_dur=dur) if text else raw_words
         if not words:
             print(f"WARN: Whisper returned 0 caption words for segment '{seg_name}' ({dur}s).", file=sys.stderr, flush=True)
         beats = transcribe_words.group_caption_beats(words, max_words=3, max_gap=0.45)
