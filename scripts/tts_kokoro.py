@@ -38,7 +38,7 @@ def _espeak_config():
 _KOKORO = None
 
 
-def synthesize(text: str, out_wav: str | Path, voice: str = "am_michael", speed: float = 1.2) -> float:
+def synthesize(text: str, out_wav: str | Path, voice: str = "af_heart", speed: float = 1.2) -> float:
     global _KOKORO
     if _KOKORO is None:
         if not Path(MODEL_PATH).exists() or not Path(VOICES_PATH).exists():
@@ -58,7 +58,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("text")
     parser.add_argument("--out", required=True)
-    parser.add_argument("--voice", default="am_michael")
+    parser.add_argument("--voice", default="af_heart")
     parser.add_argument("--speed", type=float, default=1.2)
     args = parser.parse_args()
     dur = synthesize(args.text, args.out, args.voice, args.speed)

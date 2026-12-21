@@ -129,7 +129,7 @@ def run_comic_job(
     )
 
     print("[2/7] Generating Kokoro narration & word timestamps...", flush=True)
-    default_voice = cfg.get("default_voice", "am_michael")
+    default_voice = cfg.get("default_voice", "af_heart")
     default_speed = float(cfg.get("default_voice_speed", 1.2))
     voice = voice_override or story.get("voice") or default_voice
     speed = float(speed_override if speed_override is not None else story.get("voice_speed", default_speed))
@@ -481,7 +481,7 @@ if __name__ == "__main__":
     parser.add_argument("--universe", choices=["any", "marvel", "dc"], default="any")
     parser.add_argument("--story-json", help="Path to custom story JSON file or inline JSON")
     parser.add_argument("--panels-dir", help="Optional local directory of comic panels or .cbz")
-    parser.add_argument("--voice", default=None, help="Kokoro voice (default from config/comics_stories.json: am_michael)")
+    parser.add_argument("--voice", default=None, help="Kokoro voice (default from config/comics_stories.json: af_heart)")
     parser.add_argument("--speed", type=float, default=None, help="Kokoro narration speed (default from config/comics_stories.json: 1.2)")
     parser.add_argument("--privacy", choices=["public", "unlisted", "private"], default="public")
     parser.add_argument("--publish-at", default=None, help="Optional ISO-8601 scheduled publish datetime (forces privacy=private)")

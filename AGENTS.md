@@ -17,9 +17,9 @@ This repository runs the **Weekly Ultimate Comics Shorts** YouTube Shorts automa
   ```
 - Render FIRST with `--skip-upload` (strict QA gate):
   ```bash
-  python3 scripts/comics_pipeline.py --story <story_id> --style ultimate --voice am_michael --speed 1.2 --skip-upload
+  python3 scripts/comics_pipeline.py --story <story_id> --style ultimate --voice af_heart --speed 1.2 --skip-upload
   # or for standalone story files:
-  python3 scripts/comics_pipeline.py --story-json <story_json_path> --style ultimate --voice am_michael --speed 1.2 --skip-upload
+  python3 scripts/comics_pipeline.py --story-json <story_json_path> --style ultimate --voice af_heart --speed 1.2 --skip-upload
   ```
 - Upload ONLY after QA passes (max 1 Short per run):
   ```bash

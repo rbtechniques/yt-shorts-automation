@@ -114,7 +114,7 @@ def run_job(
     else:
         hook_line = f"{preset['theme']}."
         hook_wav = work_dir / "hook_tts.wav"
-        tts_kokoro.synthesize(hook_line, hook_wav, voice="am_michael", speed=1.18)
+        tts_kokoro.synthesize(hook_line, hook_wav, voice="af_heart", speed=1.18)
         tts_tracks.append({"path": str(hook_wav), "at": 0.2, "gain": 1.12})
         hook_tx = transcribe_words.transcribe_words(hook_wav, model_size="tiny.en")
         hook_tts_beats = [
@@ -125,7 +125,7 @@ def run_job(
 
     twist_text = twist_line or "Wait for what happens next — it goes completely wrong!"
     twist_wav = work_dir / "twist_tts.wav"
-    tts_kokoro.synthesize(twist_text, twist_wav, voice="am_michael", speed=1.18)
+    tts_kokoro.synthesize(twist_text, twist_wav, voice="af_heart", speed=1.18)
     twist_start = round(hook_dur + 0.15, 2)
     tts_tracks.append({"path": str(twist_wav), "at": twist_start, "gain": 1.10})
 
