@@ -164,13 +164,19 @@ def _split_subpanels(img_path: Path, out_dir: Path, stem: str) -> list[Path]:
     gray = np.asarray(rgb.convert("L"), dtype=np.float32)
     row_std = gray.std(axis=1)
     row_mean = gray.mean(axis=1)
-    h_gutter = (row_std < 9.0) & ((row_mean > 240) | (row_mean < 16))
+    white_gutter = (row_std < 4.5) & (row_mean > 248.0)
+    black_gutter = (row_std < 4.5) & (row_mean < 10.0)
 
-    # Look for a strong horizontal gutter near middle (28%..72% height)
+    # Look for a crisp, strictly contiguous horizontal gutter near middle (28%..72% height)
     mid_lo, mid_hi = int(h * 0.28), int(h * 0.72)
-    g_rows = np.where(h_gutter[mid_lo:mid_hi])[0]
-    if len(g_rows) >= 8:
-        cut_y = mid_lo + int(g_rows[len(g_rows) // 2])
+    best_run: tuple[int, int] | None = None
+    for mask in (white_gutter, black_gutter):
+        run = _largest_contiguous_run(mask[mid_lo:mid_hi], max_gap=1)
+        if run is not None and (best_run is None or (run[1] - run[0]) > (best_run[1] - best_run[0])):
+            best_run = run
+    if best_run is not None and (best_run[1] - best_run[0]) >= 10:
+        g_start, g_end = best_run
+        cut_y = mid_lo + (g_start + g_end) // 2
         top = rgb.crop((0, 0, w, max(10, cut_y - 4)))
         bot = rgb.crop((0, min(h - 10, cut_y + 4), w, h))
         res: list[Path] = []

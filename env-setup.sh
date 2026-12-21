@@ -75,9 +75,33 @@ for env_name, (dest, kind) in mapping.items():
     print(f"Configured {dest} from {env_name}")
 PY
 
-# 2. System packages (Debian/Ubuntu cloud container) with retries
+wait_for_dns() {
+  local host="${1:-pypi.org}"
+  local max_wait=30
+  local interval=3
+  local start=$SECONDS
+  local warned=0
+  while true; do
+    if command -v getent >/dev/null 2>&1 && getent hosts "$host" >/dev/null 2>&1; then
+      return 0
+    fi
+    if command -v curl >/dev/null 2>&1 && curl -fsS --connect-timeout 3 --max-time 5 -I "https://${host}" >/dev/null 2>&1; then
+      return 0
+    fi
+    if [ $((SECONDS - start)) -ge "$max_wait" ]; then
+      echo "WARN: DNS/network still unavailable for ${host} after ~$((SECONDS - start))s; continuing anyway..." >&2
+      return 0
+    fi
+    if [ "$warned" -eq 0 ]; then
+      echo "Waiting for DNS/network readiness (${host})..." >&2
+      warned=1
+    fi
+    sleep "$interval"
+  done
+}
+
+MISSING_PKGS=()
 if command -v apt-get >/dev/null 2>&1; then
-  MISSING_PKGS=()
   command -v ffmpeg >/dev/null 2>&1 || MISSING_PKGS+=(ffmpeg)
   command -v ffprobe >/dev/null 2>&1 || MISSING_PKGS+=(ffmpeg)
   command -v curl >/dev/null 2>&1 || MISSING_PKGS+=(curl)
@@ -86,6 +110,29 @@ if command -v apt-get >/dev/null 2>&1; then
   if [ ! -f /usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf ]; then
     MISSING_PKGS+=(fonts-liberation fonts-dejavu-core fonts-freefont-ttf fontconfig)
   fi
+fi
+
+KOKORO_DIR="${KOKORO_CACHE_DIR:-$HOME/.cache/hyperframes/tts}"
+MODEL_FILE="$KOKORO_DIR/models/kokoro-v1.0.onnx"
+VOICES_FILE="$KOKORO_DIR/voices/voices-v1.0.bin"
+
+NEEDS_NETWORK=0
+if [ ${#MISSING_PKGS[@]} -gt 0 ]; then
+  NEEDS_NETWORK=1
+elif [ ! -f "$MODEL_FILE" ] || [ "$(wc -c < "$MODEL_FILE" | tr -d ' ')" -lt 50000000 ]; then
+  NEEDS_NETWORK=1
+elif [ ! -f "$VOICES_FILE" ] || [ "$(wc -c < "$VOICES_FILE" | tr -d ' ')" -lt 1000000 ]; then
+  NEEDS_NETWORK=1
+elif ! $PY -c 'import faster_whisper, googleapiclient, google.auth, google_auth_oauthlib, kokoro_onnx, numpy, PIL, soundfile, youtube_transcript_api, yt_dlp' >/dev/null 2>&1; then
+  NEEDS_NETWORK=1
+fi
+
+if [ "$NEEDS_NETWORK" -eq 1 ]; then
+  wait_for_dns pypi.org
+fi
+
+# 2. System packages (Debian/Ubuntu cloud container) with retries
+if command -v apt-get >/dev/null 2>&1; then
   if [ ${#MISSING_PKGS[@]} -gt 0 ]; then
     # Deduplicate package list
     mapfile -t UNIQUE_PKGS < <(printf '%s\n' "${MISSING_PKGS[@]}" | sort -u)
@@ -110,9 +157,6 @@ retry 3 3 $PY -m pip install --quiet --retries 5 --timeout 60 --upgrade pip || e
 retry 3 5 $PY -m pip install --quiet --retries 5 --timeout 60 -r "$REPO_ROOT/requirements.txt"
 
 # 4. Cache Kokoro ONNX TTS models atomically with size validation
-KOKORO_DIR="${KOKORO_CACHE_DIR:-$HOME/.cache/hyperframes/tts}"
-MODEL_FILE="$KOKORO_DIR/models/kokoro-v1.0.onnx"
-VOICES_FILE="$KOKORO_DIR/voices/voices-v1.0.bin"
 mkdir -p "$KOKORO_DIR/models" "$KOKORO_DIR/voices"
 
 download_atomic() {
