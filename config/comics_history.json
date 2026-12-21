@@ -101,7 +101,8 @@
     "superman-for-the-man-who-has-everything",
     "thanos-wins-hulk-eats-cap",
     "secret-wars-doom-snaps-cyclops-neck",
-    "secret-wars-iron-man-vs-cap-final-incursion"
+    "secret-wars-iron-man-vs-cap-final-incursion",
+    "secret-wars-black-panther-infinity-gauntlet"
   ],
   "used_video_ids": [
     "Svag_l1Y8zw",
@@ -849,6 +850,11 @@
       "job_id": "20261221_132323_secret-wars-iron-man-vs-cap-final-incursion",
       "story_id": "secret-wars-iron-man-vs-cap-final-incursion",
       "out_mp4": "/home/antigravity/rbtechniques/yt-shorts-automation/output/20261221_132323_secret-wars-iron-man-vs-cap-final-incursion.mp4"
+    },
+    {
+      "job_id": "20261221_165953_secret-wars-black-panther-infinity-gauntlet",
+      "story_id": "secret-wars-black-panther-infinity-gauntlet",
+      "out_mp4": "/home/antigravity/rbtechniques/yt-shorts-automation/output/20261221_165953_secret-wars-black-panther-infinity-gauntlet.mp4"
     }
   ]
 }
