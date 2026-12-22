@@ -102,7 +102,8 @@
     "thanos-wins-hulk-eats-cap",
     "secret-wars-doom-snaps-cyclops-neck",
     "secret-wars-iron-man-vs-cap-final-incursion",
-    "secret-wars-black-panther-infinity-gauntlet"
+    "secret-wars-black-panther-infinity-gauntlet",
+    "secret-wars-thor-hyperion-vs-beyonders"
   ],
   "used_video_ids": [
     "Svag_l1Y8zw",
@@ -855,6 +856,11 @@
       "job_id": "20261221_165953_secret-wars-black-panther-infinity-gauntlet",
       "story_id": "secret-wars-black-panther-infinity-gauntlet",
       "out_mp4": "/home/antigravity/rbtechniques/yt-shorts-automation/output/20261221_165953_secret-wars-black-panther-infinity-gauntlet.mp4"
+    },
+    {
+      "job_id": "20261222_130513_secret-wars-thor-hyperion-vs-beyonders",
+      "story_id": "secret-wars-thor-hyperion-vs-beyonders",
+      "out_mp4": "/home/antigravity/rbtechniques/yt-shorts-automation/output/20261222_130513_secret-wars-thor-hyperion-vs-beyonders.mp4"
     }
   ]
 }
