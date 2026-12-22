@@ -76,6 +76,25 @@ def _load_creds_safe() -> Credentials | None:
     return None
 
 
+def _wait_for_dns(host: str, max_wait: float = 30.0) -> None:
+    import socket
+    import time
+
+    deadline = time.monotonic() + max_wait
+    warned = False
+    while True:
+        try:
+            socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+            return
+        except OSError:
+            if time.monotonic() >= deadline:
+                return
+            if not warned:
+                print(f"Waiting for DNS resolution ({host})...", file=sys.stderr, flush=True)
+                warned = True
+            time.sleep(2.0)
+
+
 def get_credentials(allow_interactive: bool = False, force_reauth: bool = False) -> Credentials:
     import time
 
@@ -85,6 +104,7 @@ def get_credentials(allow_interactive: bool = False, force_reauth: bool = False)
         return creds
 
     if not force_reauth and creds and creds.expired and creds.refresh_token:
+        _wait_for_dns("oauth2.googleapis.com")
         last_exc: Exception | None = None
         for attempt in range(1, 4):
             try:
@@ -175,7 +195,19 @@ def upload_short(
         title = title[:97].rstrip() + "..."
 
     creds = get_credentials(allow_interactive=False)
-    youtube = build("youtube", "v3", credentials=creds)
+    _wait_for_dns("www.googleapis.com")
+    youtube = None
+    last_build_exc: Exception | None = None
+    for attempt in range(1, 4):
+        try:
+            youtube = build("youtube", "v3", credentials=creds)
+            break
+        except (OSError, TimeoutError) as exc:
+            last_build_exc = exc
+            if attempt < 3:
+                time.sleep(2 * attempt)
+    if youtube is None and last_build_exc is not None:
+        raise last_build_exc
 
     publish_at_utc = _normalize_publish_at(publish_at) if publish_at else None
     effective_privacy = "private" if publish_at_utc else privacy

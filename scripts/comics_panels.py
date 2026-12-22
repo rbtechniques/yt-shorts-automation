@@ -283,7 +283,29 @@ def _extract_distinct_frames(video_path: Path, out_dir: Path, prefix: str, targe
     return kept
 
 
-def _search_comic_video(query: str, used_video_ids: set[str]) -> dict[str, Any]:
+def _wait_for_dns(host: str, max_wait: float = 30.0) -> None:
+    import socket
+    import time
+
+    deadline = time.monotonic() + max_wait
+    warned = False
+    while True:
+        try:
+            socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+            return
+        except OSError:
+            if time.monotonic() >= deadline:
+                return
+            if not warned:
+                print(f"Waiting for DNS resolution ({host})...", flush=True)
+                warned = True
+            time.sleep(2.0)
+
+
+def _search_comic_video(query: str, used_video_ids: set[str]) -> list[dict[str, Any]]:
+    import time
+
+    _wait_for_dns("www.youtube.com")
     ydl_opts = {
         **_auth_opts(),
         "quiet": True,
@@ -291,8 +313,22 @@ def _search_comic_video(query: str, used_video_ids: set[str]) -> dict[str, Any]:
         "extract_flat": "in_playlist",
         "skip_download": True,
     }
+    info = None
+    last_exc: Exception | None = None
+    for attempt in range(1, 4):
+        try:
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                info = ydl.extract_info(f"ytsearch10:{query}", download=False)
+            break
+        except Exception as exc:
+            last_exc = exc
+            if attempt < 3:
+                print(f"WARN: YouTube search attempt {attempt}/3 failed ({exc}); retrying...", flush=True)
+                time.sleep(3 * attempt)
+                _wait_for_dns("www.youtube.com", max_wait=15.0)
+    if info is None and last_exc is not None:
+        raise last_exc
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        info = ydl.extract_info(f"ytsearch10:{query}", download=False)
         cands = []
         for e in info.get("entries", []) or []:
             vid = e.get("id")
@@ -392,8 +428,31 @@ def _search_comic_video(query: str, used_video_ids: set[str]) -> dict[str, Any]:
         return cands
 
 
+def _download_panel_urls(panel_urls: list[str], panels_dir: Path) -> tuple[list[Path], list[str]]:
+    import urllib.request
+    from io import BytesIO
+
+    raw_dir = panels_dir / "url_downloads"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    downloaded_urls: list[str] = []
+    out_panels: list[Path] = []
+    for idx, url in enumerate(panel_urls):
+        try:
+            req = urllib.request.Request(str(url), headers={"User-Agent": "Mozilla/5.0"})
+            data = urllib.request.urlopen(req, timeout=20).read()
+            with Image.open(BytesIO(data)) as im:
+                rgb = im.convert("RGB")
+                if rgb.width < 260 or rgb.height < 220:
+                    continue
+                out_panels.extend(_split_comic_page_if_tall(rgb, panels_dir, f"url_{idx:03d}"))
+                downloaded_urls.append(str(url))
+        except Exception as exc:
+            print(f"WARN: Failed to download panel URL ({url}): {exc}", flush=True)
+    return out_panels, downloaded_urls
+
+
 def fetch_story_panels(story: dict[str, Any], work_dir: Path, custom_panels_dir: Path | None = None) -> dict[str, Any]:
-    """Gather panels for hook, backstory, and climax from local folder/CBZ or YouTube."""
+    """Gather panels for hook, backstory, and climax from local folder/CBZ, YouTube, or fallback panel_urls."""
     panels_dir = work_dir / "panels"
     panels_dir.mkdir(parents=True, exist_ok=True)
 
@@ -423,14 +482,18 @@ def fetch_story_panels(story: dict[str, Any], work_dir: Path, custom_panels_dir:
     hist = load_comics_history()
     used_vids = set(hist.get("used_video_ids", []))
     yt_url = story.get("youtube_url")
+    last_exc: Exception | None = None
+    candidates: list[dict[str, Any]] = []
     if yt_url:
         vid_match = re.search(r"(?:v=|shorts/|youtu\.be/)([A-Za-z0-9_-]{11})", yt_url)
         vid = vid_match.group(1) if vid_match else None
         candidates = [{"id": vid, "url": yt_url, "title": story["id"], "duration": 180}]
     else:
-        candidates = _search_comic_video(story["youtube_query"], used_vids)[:5]
+        try:
+            candidates = _search_comic_video(story["youtube_query"], used_vids)[:5]
+        except Exception as exc:
+            last_exc = exc
 
-    last_exc: Exception | None = None
     dl_video: Path | None = None
     cand: dict[str, Any] | None = None
     info: dict[str, Any] = {}
@@ -486,6 +549,20 @@ def fetch_story_panels(story: dict[str, Any], work_dir: Path, custom_panels_dir:
             continue
 
     if dl_video is None or cand is None:
+        url_cands = [str(u) for u in story.get("panel_urls", []) if str(u).strip()]
+        if url_cands:
+            url_panels, used_urls = _download_panel_urls(url_cands, panels_dir)
+            if len(url_panels) >= 4:
+                hook_panel = url_panels[-1]
+                mid = max(2, len(url_panels) // 2)
+                return {
+                    "source_type": "panel_urls",
+                    "source_urls": used_urls,
+                    "video_ids": [],
+                    "hook_panel": str(hook_panel),
+                    "backstory_panels": [str(p) for p in url_panels[:mid]],
+                    "climax_panels": [str(p) for p in url_panels[mid:]],
+                }
         raise RuntimeError(f"All YouTube candidates failed for '{story['id']}': {last_exc}")
 
     # Split extracted video roughly in half: first half = backstory, second half = climax

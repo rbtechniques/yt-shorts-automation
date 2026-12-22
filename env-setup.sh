@@ -123,13 +123,14 @@ elif [ ! -f "$MODEL_FILE" ] || [ "$(wc -c < "$MODEL_FILE" | tr -d ' ')" -lt 5000
   NEEDS_NETWORK=1
 elif [ ! -f "$VOICES_FILE" ] || [ "$(wc -c < "$VOICES_FILE" | tr -d ' ')" -lt 1000000 ]; then
   NEEDS_NETWORK=1
-elif ! $PY -c 'import faster_whisper, googleapiclient, google.auth, google_auth_oauthlib, kokoro_onnx, numpy, PIL, soundfile, youtube_transcript_api, yt_dlp' >/dev/null 2>&1; then
+elif ! $PY -c 'import faster_whisper, googleapiclient, google.auth, google_auth_oauthlib, kokoro_onnx, numpy, PIL, soundfile, youtube_transcript_api, yt_dlp, yt_dlp_ejs' >/dev/null 2>&1; then
   NEEDS_NETWORK=1
 fi
 
 if [ "$NEEDS_NETWORK" -eq 1 ]; then
   wait_for_dns pypi.org
 fi
+wait_for_dns www.googleapis.com
 
 # 2. System packages (Debian/Ubuntu cloud container) with retries
 if command -v apt-get >/dev/null 2>&1; then
@@ -230,6 +231,7 @@ required = [
     "soundfile",
     "youtube_transcript_api",
     "yt_dlp",
+    "yt_dlp_ejs",
 ]
 missing = []
 for mod in required:

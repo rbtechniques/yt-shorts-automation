@@ -599,12 +599,19 @@ Style: Social,Liberation Sans,62,&H0018D8FF,&H00FFFFFF,&H00000000,&H90000000,-1,
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = [header]
-    for beat in storyboard.get("karaoke_beats", []):
+    beats = storyboard.get("karaoke_beats", [])
+    for b_idx, beat in enumerate(beats):
         words = beat.get("words", [])
         if not words:
             continue
         start = float(words[0]["start"])
         end = float(words[-1]["end"]) + 0.08
+        if b_idx + 1 < len(beats):
+            nxt_words = beats[b_idx + 1].get("words", [])
+            if nxt_words:
+                nxt_start = float(nxt_words[0]["start"])
+                if end > nxt_start:
+                    end = max(start + 0.04, nxt_start)
         chunks = []
         for w in words:
             txt = str(w["word"]).strip()
