@@ -6,14 +6,26 @@
   "end_at": null,
   "slots_per_day": 3,
   "max_uploads": null,
+  "marvel_only": true,
+  "pillar_rotation": true,
+  "recent_cooldown_runs": 4,
+  "topic_pillars": [
+    "Doctor Doom",
+    "Cosmic Entities",
+    "Avengers: Secret Wars",
+    "Villains & Hidden Lore",
+    "Avengers: Doomsday",
+    "MCU Lore"
+  ],
   "topic_focus": {
-    "name": "Avengers: Secret Wars",
-    "priority_only": true,
+    "name": "Marvel Universe & Secret Wars",
+    "priority_only": false,
     "universe_alternation": false,
-    "ratio_focus": 6,
-    "ratio_other": 1,
-    "other_universe": "DC",
+    "ratio_focus": 0,
+    "ratio_other": 0,
+    "other_universe": null,
     "keywords": [
+      "marvel",
       "secret wars",
       "secret-wars",
       "secretwars",
@@ -21,7 +33,15 @@
       "beyonders",
       "incursion",
       "god emperor doom",
-      "time runs out"
+      "doctor doom",
+      "doomsday",
+      "time runs out",
+      "multiverse",
+      "mcu",
+      "cosmic",
+      "galactus",
+      "living tribunal",
+      "celestials"
     ]
   },
   "runs": [

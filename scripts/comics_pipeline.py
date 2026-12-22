@@ -14,6 +14,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import comics_panels
 import comics_render
 import comics_sfx
+import packaging
+import qa_check
 import sfx_gen
 import transcribe_words
 import tts_kokoro
@@ -21,6 +23,8 @@ import ultimate_comics_render
 import youtube_upload
 
 STORIES_CONFIG = ROOT / "config" / "comics_stories.json"
+PRESET_CYCLE = ("doom_obsidian", "cosmic_void", "crimson_clash", "golden_legacy")
+FOCAL_CYCLE = ("full", "upper", "close_center", "left", "right")
 
 
 def make_qa_grid(video_path: Path, out_png: Path, duration: float) -> Path:
@@ -95,24 +99,30 @@ def _split_panel_shots(
     flash_first: bool = False,
     shake_first: bool = False,
     max_beat_sec: float = 2.4,
+    focal_offset: int = 0,
 ) -> list[dict[str, Any]]:
-    """Slice a phase duration into fast 1.6-2.4s animated panel beats."""
+    """Slice a phase duration into fast 1.6-2.4s animated panel beats with varied focal crops."""
     n_beats = max(1, round(phase_dur / max_beat_sec))
     beat_dur = round(phase_dur / n_beats, 3)
     shots = []
-    pans = ["left", "right", "center"]
+    pans = ["left", "right", "center", "up"]
+    panel_uses: dict[str, int] = {}
     for i in range(n_beats):
         dur = beat_dur if i < n_beats - 1 else round(max(0.4, phase_dur - beat_dur * (n_beats - 1)), 3)
         panel = panels[i % len(panels)]
+        use_n = panel_uses.get(panel, 0)
+        panel_uses[panel] = use_n + 1
+        focal = FOCAL_CYCLE[(focal_offset + use_n + i) % len(FOCAL_CYCLE)] if (use_n > 0 or len(panels) <= 2) else "full"
         zoom_in = (i % 2 == 0)
         shots.append({
             "panel": panel,
             "duration": dur,
             "zoom_start": 1.00 if zoom_in else 1.07,
-            "zoom_end": 1.08 if zoom_in else 1.01,
-            "pan_dir": pans[i % len(pans)],
+            "zoom_end": 1.09 if zoom_in else 1.01,
+            "pan_dir": pans[(i + focal_offset) % len(pans)],
+            "focal_crop": focal,
             "border_rgb": border_rgb,
-            "redact": redact,
+            "redact": redact and i == 0,
             "arrow": arrow and i == 0,
             "flash": flash_first and i == 0,
             "shake": shake_first and i == 0,
@@ -149,14 +159,24 @@ def run_comic_job(
     comic_sfx = comics_sfx.ensure_comic_sfx()
     sfx = {**base_sfx, **comic_sfx}
 
-    print(f"[1/7] Sourcing comic panels for '{story['id']}' ({story['universe']})...", flush=True)
+    print(f"[1/8] Sourcing comic panels for '{story['id']}' ({story['universe']})...", flush=True)
     panel_data = comics_panels.fetch_story_panels(
         story,
         work_dir,
         custom_panels_dir=Path(panels_dir) if panels_dir else None,
     )
 
-    print("[2/7] Generating Kokoro narration & word timestamps...", flush=True)
+    pkg = packaging.build_packaging(story, panel_data)
+    visual_preset = str(
+        story.get("visual_preset")
+        or PRESET_CYCLE[sum(ord(ch) for ch in story["id"]) % len(PRESET_CYCLE)]
+    )
+    theme = ultimate_comics_render.VISUAL_PRESETS.get(visual_preset, ultimate_comics_render.VISUAL_PRESETS["crimson_clash"])
+    borders = theme["borders"]
+    bgm_mood = str(story.get("bgm_mood") or "comic_bgm")
+    bgm_path = sfx.get(bgm_mood) or sfx.get("comic_bgm") or sfx["tension_bed"]
+
+    print("[2/8] Generating Kokoro narration & word timestamps...", flush=True)
     default_voice = cfg.get("default_voice", "af_heart")
     default_speed = float(cfg.get("default_voice_speed", 1.2))
     voice = voice_override or story.get("voice") or default_voice
@@ -195,20 +215,20 @@ def run_comic_job(
             ]
             karaoke_beats.append({"words": shifted_words, "y": 1395, "font_size": 84})
 
-        pause = 0.22 if seg_name in ("hook", "backstory") else 0.14
+        pause = 0.20 if seg_name in ("hook", "backstory") else 0.12
         seg_end = round(seg_start + dur + pause, 3)
         phase_bounds[seg_name] = (seg_start, seg_end)
         cur_t = seg_end
 
     total_dur = round(cur_t + 0.15, 3)
 
-    print("[3/7] Building high-retention panel storyboard & SFX...", flush=True)
+    print(f"[3/8] Building high-retention storyboard (preset={visual_preset}, bgm={bgm_mood})...", flush=True)
     hook_s, hook_e = phase_bounds["hook"]
     back_s, back_e = phase_bounds["backstory"]
     clim_s, clim_e = phase_bounds["climax"]
     loop_s, _ = phase_bounds["loop_cta"]
 
-    redact_hook = bool(story.get("redacted_hook", True))
+    redact_hook = bool(story.get("redacted_hook", False))
     cover_style = story.get("cover_style", cfg.get("default_cover_style", "full_bleed"))
     cover_art: Path | None = None
     if story.get("cover_image"):
@@ -233,7 +253,8 @@ def run_comic_job(
             "zoom_start": 1.03,
             "zoom_end": 1.00,
             "pan_dir": "center",
-            "border_rgb": [255, 35, 35],
+            "focal_crop": "full",
+            "border_rgb": borders[0],
             "redact": False,
             "arrow": False,
             "flash": True,
@@ -244,10 +265,11 @@ def run_comic_job(
         shots.append({
             "panel": panel_data["hook_panel"],
             "duration": 0.35,
-            "zoom_start": 1.07,
+            "zoom_start": 1.08,
             "zoom_end": 1.00,
             "pan_dir": "center",
-            "border_rgb": [255, 35, 35],
+            "focal_crop": "upper",
+            "border_rgb": borders[0],
             "redact": redact_hook,
             "arrow": True,
             "flash": True,
@@ -259,10 +281,11 @@ def run_comic_job(
         _split_panel_shots(
             [panel_data["hook_panel"]],
             max(0.8, hook_e - 0.35),
-            border_rgb=[255, 45, 45],
+            border_rgb=borders[0],
             redact=redact_hook,
             arrow=False,
-            max_beat_sec=2.3,
+            max_beat_sec=2.1,
+            focal_offset=1,
         )
     )
 
@@ -270,10 +293,11 @@ def run_comic_job(
     back_shots = _split_panel_shots(
         panel_data["backstory_panels"],
         max(1.2, back_e - hook_e),
-        border_rgb=[0, 225, 255],
+        border_rgb=borders[1],
         redact=False,
         flash_first=False,
-        max_beat_sec=2.2,
+        max_beat_sec=2.0,
+        focal_offset=0,
     )
     shots.extend(back_shots)
 
@@ -284,11 +308,12 @@ def run_comic_job(
     clim_shots = _split_panel_shots(
         climax_seq,
         max(1.2, clim_e - back_e),
-        border_rgb=[255, 55, 25],
+        border_rgb=borders[2],
         redact=False,
         flash_first=True,
         shake_first=True,
-        max_beat_sec=2.1,
+        max_beat_sec=1.9,
+        focal_offset=2,
     )
     shots.extend(clim_shots)
 
@@ -298,9 +323,10 @@ def run_comic_job(
         _split_panel_shots(
             [panel_data["hook_panel"]],
             loop_dur,
-            border_rgb=[255, 215, 0],
+            border_rgb=borders[3],
             redact=False,
-            max_beat_sec=3.0,
+            max_beat_sec=2.6,
+            focal_offset=0,
         )
     )
 
@@ -314,7 +340,6 @@ def run_comic_job(
         {"path": sfx["boom"], "at": round(back_e + 0.05, 3), "gain": 0.85},
         {"path": sfx["pop"], "at": clim_e, "gain": 0.75},
     ]
-    # Add crisp page-turn ticks on backstory cuts
     t_acc = 0.0
     for idx, sh in enumerate(shots):
         if hook_e < t_acc < back_e - 0.5 and idx > 2:
@@ -322,10 +347,10 @@ def run_comic_job(
         t_acc += sh["duration"]
 
     phases = [
-        {"label": "THE SHOCKING MOMENT", "start": 0.0, "end": hook_e, "rgb": [255, 45, 45]},
-        {"label": "THE BACKSTORY", "start": hook_e, "end": back_e, "rgb": [0, 225, 255]},
-        {"label": story.get("shock_tag", "*FULL REVEAL*").strip("*"), "start": back_e, "end": clim_e, "rgb": [255, 95, 20]},
-        {"label": "DROP YOUR TAKE BELOW", "start": clim_e, "end": total_dur, "rgb": [255, 215, 0]},
+        {"label": str(story.get("phase_hook_label") or "THE SHOCKING MOMENT"), "start": 0.0, "end": hook_e, "rgb": borders[0]},
+        {"label": str(story.get("phase_back_label") or "THE BACKSTORY"), "start": hook_e, "end": back_e, "rgb": borders[1]},
+        {"label": story.get("shock_tag", "*FULL REVEAL*").strip("*"), "start": back_e, "end": clim_e, "rgb": borders[2]},
+        {"label": str(story.get("phase_cta_label") or "DROP YOUR TAKE BELOW"), "start": clim_e, "end": total_dur, "rgb": borders[3]},
     ]
 
     storyboard = {
@@ -333,33 +358,38 @@ def run_comic_job(
         "story_id": story["id"],
         "universe": story["universe"],
         "issue": story["issue"],
+        "visual_preset": visual_preset,
+        "bgm_mood": bgm_mood,
+        "canon_type": pkg["canon_type"],
+        "canon_label": pkg["canon_label"],
         "duration": total_dur,
         "shots": shots,
         "phases": phases,
         "hook_banner_overlay": {
-            "text": story["hook_banner"],
+            "text": pkg["opening_text"],
             "start": 0.35 if (cover_art is not None and cover_style == "full_bleed") else 0.0,
-            "end": min(hook_e, 3.2),
+            "end": min(hook_e, 3.0),
         },
+        "cta_banner_text": str(story.get("cta_banner_text") or "DROP YOUR TAKE IN THE COMMENTS"),
         "karaoke_beats": karaoke_beats,
         "tts_tracks": tts_tracks,
         "sfx_events": sfx_events,
         "music": {
-            "path": sfx.get("comic_bgm", sfx["tension_bed"]),
-            "gain": float(story.get("bgm_gain", cfg.get("default_bgm_gain", 0.42))),
-            "duck_gain": float(story.get("bgm_duck_gain", cfg.get("default_bgm_duck_gain", 0.22))),
+            "path": bgm_path,
+            "gain": float(story.get("bgm_gain", cfg.get("default_bgm_gain", 0.40))),
+            "duck_gain": float(story.get("bgm_duck_gain", cfg.get("default_bgm_duck_gain", 0.20))),
         },
     }
 
     sb_path = work_dir / "storyboard.json"
     _atomic_write_json(sb_path, storyboard)
 
-    print("[4/7] Rendering shock thumbnails & 1080x1920 30fps Short...", flush=True)
+    print("[4/8] Rendering shock thumbnails & 1080x1920 30fps Short...", flush=True)
     out_thumb_land = ROOT / "output" / f"{job_id}_thumb.jpg"
     out_thumb_vert = ROOT / "output" / f"{job_id}_cover.jpg"
     comics_render.render_shock_thumbnail(
         Path(panel_data["hook_panel"]),
-        story["hook_banner"],
+        pkg["opening_text"],
         story["issue"],
         out_thumb_land,
         out_thumb_vert,
@@ -374,55 +404,66 @@ def run_comic_job(
     else:
         comics_render.render_comic_storyboard(storyboard, out_mp4, work_dir / "render")
 
-    print("[5/7] Generating 6-frame QA contact sheet...", flush=True)
+    print("[5/8] Generating 6-frame QA contact sheet...", flush=True)
     qa_png = ROOT / "output" / f"{job_id}_qa.png"
     make_qa_grid(out_mp4, qa_png, total_dur)
 
-    hashtags = " ".join(story.get("hashtags", ["#shorts", "#comics", "#marvel", "#dccomics"]))
-    title = story.get("title") or f"{story['hook_banner'].title()} ({story['issue']}) #shorts"
-    description = (
-        f"{story['issue']} — {story['hook_banner']}\n\n"
-        f"{story.get('pinned_comment', '')}\n\n"
-        f"{hashtags}"
-    ).strip()
-    tags = [h.lstrip("#") for h in story.get("hashtags", ["shorts", "comics", "marvel", "dccomics", "viral"])]
+    print("[6/8] Running automated Quality Control checks...", flush=True)
+    ass_path = work_dir / "render" / "captions.ass"
+    qc_report = qa_check.run_qc(
+        out_mp4,
+        storyboard=storyboard,
+        story=story,
+        ass_path=ass_path if ass_path.exists() else None,
+        thumb_paths=[out_thumb_land, out_thumb_vert],
+    )
+    qc_json = ROOT / "output" / f"{job_id}_qc.json"
+    _atomic_write_json(qc_json, qc_report)
+
+    title = pkg["recommended_title"]
+    description = pkg["description"]
+    tags = pkg["tags"]
 
     upload_result: dict[str, Any] = {"status": "skipped"}
     upload_exc: Exception | None = None
     if not skip_upload:
-        print("[6/7] Uploading Comic Short to YouTube...", flush=True)
-        try:
-            upload_result = youtube_upload.upload_short(
-                out_mp4,
-                title=title,
-                description=description,
-                tags=tags,
-                privacy=privacy,
-                category_id="24",
-                thumbnail_path=out_thumb_land,
-                publish_at=publish_at,
-            )
-            upload_result["status"] = "uploaded"
-            comics_panels.mark_story_used(
-                story["id"],
-                panel_data.get("video_ids", []),
-                {"job_id": job_id, "story_id": story["id"], "out_mp4": str(out_mp4)},
-            )
-        except Exception as exc:
-            upload_exc = exc
-            upload_result = {"status": "auth_required_or_error", "error": str(exc)}
+        if qc_report["overall_status"] == "fail":
+            upload_result = {"status": "blocked_by_qc", "qc_json": str(qc_json)}
+            upload_exc = RuntimeError(f"Upload blocked by automated QC failures (see {qc_json}).")
+        else:
+            print("[7/8] Uploading Comic Short to YouTube...", flush=True)
+            try:
+                upload_result = youtube_upload.upload_short(
+                    out_mp4,
+                    title=title,
+                    description=description,
+                    tags=tags,
+                    privacy=privacy,
+                    category_id="24",
+                    thumbnail_path=out_thumb_land,
+                    publish_at=publish_at,
+                )
+                upload_result["status"] = "uploaded"
+                comics_panels.mark_story_used(
+                    story["id"],
+                    panel_data.get("video_ids", []),
+                    {"job_id": job_id, "story_id": story["id"], "out_mp4": str(out_mp4)},
+                )
+            except Exception as exc:
+                upload_exc = exc
+                upload_result = {"status": "auth_required_or_error", "error": str(exc)}
     else:
-        print("[6/7] Skipping upload (--skip-upload); story NOT marked used yet.", flush=True)
+        print(f"[7/8] Skipping upload (--skip-upload); QC status={qc_report['overall_status'].upper()}.", flush=True)
 
     if upload_result.get("status") == "uploaded":
-        print("[7/7] Deleting used intermediate files after YouTube upload...", flush=True)
+        print("[8/8] Deleting used intermediate files after YouTube upload...", flush=True)
     else:
-        print("[7/7] Skipping cleanup (video not uploaded).", flush=True)
+        print("[8/8] Skipping cleanup (video not uploaded).", flush=True)
     cleanup_result = youtube_upload.cleanup_used_files(
         work_dir,
         upload_result,
         keep_work=keep_work,
-        output_files=[out_mp4, out_thumb_land, out_thumb_vert, qa_png],
+        output_files=[out_mp4, out_thumb_land, out_thumb_vert, qa_png, qc_json],
         delete_output=delete_output,
     )
 
@@ -431,18 +472,25 @@ def run_comic_job(
         "job_id": job_id,
         "story_id": story["id"],
         "universe": story["universe"],
+        "pillar": story.get("pillar") or story.get("topic"),
+        "canon_type": pkg["canon_type"],
+        "visual_preset": visual_preset,
+        "bgm_mood": bgm_mood,
         "issue": story["issue"],
         "duration": total_dur,
         "output_mp4": str(out_mp4),
         "thumbnail_landscape": str(out_thumb_land),
         "thumbnail_vertical": str(out_thumb_vert),
         "qa_grid": str(qa_png),
+        "qc_report": str(qc_json),
+        "qc_status": qc_report["overall_status"],
         "storyboard": str(sb_path),
         "title": title,
         "description": description,
         "tags": tags,
-        "pinned_comment": story.get("pinned_comment", ""),
-        "sources": panel_data.get("source_urls", []),
+        "packaging": pkg,
+        "pinned_comment": pkg["pinned_comment"],
+        "sources": pkg["sources"],
         "video_ids": panel_data.get("video_ids", []),
         "upload": upload_result,
         "cleanup": cleanup_result,
@@ -478,6 +526,19 @@ def upload_from_meta(
             raise RuntimeError(
                 f"Story '{meta['story_id']}' is already recorded in weekly_campaign.json "
                 f"({dup.get('shorts_url')}). Refusing duplicate upload (pass --force to override)."
+            )
+        qc_status = str(meta.get("qc_status") or "").lower()
+        qc_report_path = Path(meta["qc_report"]) if meta.get("qc_report") else None
+        if not qc_status and qc_report_path and qc_report_path.exists():
+            try:
+                qc_status = str(json.loads(qc_report_path.read_text(encoding="utf-8")).get("overall_status") or "").lower()
+            except Exception:
+                qc_status = ""
+        if qc_status == "fail":
+            raise RuntimeError(
+                f"Automated QC gate status is FAIL for '{meta['job_id']}' "
+                f"(report: {meta.get('qc_report', 'n/a')}). Fix issues and re-render before uploading "
+                "(pass --force to override)."
             )
 
     out_mp4 = Path(meta["output_mp4"])

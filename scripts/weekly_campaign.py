@@ -1,6 +1,9 @@
-"""Manage the 1-week (7-day, max 21 Shorts) Ultimate Comics Shorts campaign ledger."""
+"""Manage the continuous Marvel Ultimate Comics Shorts campaign ledger with pillar rotation & cooldowns."""
+from __future__ import annotations
+
 import argparse
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -9,7 +12,17 @@ ROOT = Path(__file__).resolve().parent.parent
 CAMPAIGN_PATH = ROOT / "config" / "weekly_campaign.json"
 HISTORY_PATH = ROOT / "config" / "comics_history.json"
 STORIES_CONFIG = ROOT / "config" / "comics_stories.json"
+INSIGHTS_PATH = ROOT / "config" / "performance_insights.json"
 BATCH_STORIES_DIR = ROOT / "shorts_batch_20261213" / "stories"
+
+DEFAULT_PILLARS = [
+    "Doctor Doom",
+    "Cosmic Entities",
+    "Avengers: Secret Wars",
+    "Villains & Hidden Lore",
+    "Avengers: Doomsday",
+    "MCU Lore",
+]
 
 
 def load_campaign() -> dict[str, Any]:
@@ -49,6 +62,7 @@ def _matches_topic_focus(story: dict[str, Any], focus: dict[str, Any]) -> bool:
     haystack = " ".join([
         str(story.get("id", "")),
         str(story.get("topic", "")),
+        str(story.get("pillar", "")),
         str(story.get("issue", "")),
         str(story.get("title", "")),
         str(story.get("hook_banner", "")),
@@ -57,6 +71,50 @@ def _matches_topic_focus(story: dict[str, Any], focus: dict[str, Any]) -> bool:
         " ".join(str(t) for t in story.get("tags", [])),
     ]).lower()
     return any(kw in haystack for kw in keywords)
+
+
+def _classify_pillar(story: dict[str, Any]) -> str:
+    explicit = str(story.get("pillar") or "").strip()
+    if explicit:
+        return explicit
+    blob = " ".join([
+        str(story.get("id", "")),
+        str(story.get("topic", "")),
+        str(story.get("title", "")),
+        str(story.get("issue", "")),
+        str(story.get("hook_banner", "")),
+    ]).lower()
+    if "doomsday" in blob:
+        return "Avengers: Doomsday"
+    if any(k in blob for k in ("doctor doom", "god emperor doom", "rabum alal", "-doom-", "doom_")):
+        return "Doctor Doom"
+    if any(k in blob for k in ("beyonders", "living tribunal", "galactus", "celestial", "infinity gauntlet", "molecule man", "franklin", "cosmic")):
+        return "Cosmic Entities"
+    if any(k in blob for k in ("mcu", "rdj", "movie", "cinematic", "avengers 5", "brand new day")):
+        return "MCU Lore"
+    if any(k in blob for k in ("punisher", "kingpin", "namor", "thanos", "venom", "magneto", "wolverine", "x-men", "spiderman", "spider-man", "miles")):
+        return "Villains & Hidden Lore"
+    if any(k in blob for k in ("secret wars", "secret-wars", "battleworld", "incursion")):
+        return "Avengers: Secret Wars"
+    return "Villains & Hidden Lore"
+
+
+def _normalize_issue_key(issue: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9# ]", " ", (issue or "").lower())).strip()
+
+
+def _load_insights_scores() -> dict[str, float]:
+    if not INSIGHTS_PATH.exists():
+        return {}
+    try:
+        data = json.loads(INSIGHTS_PATH.read_text(encoding="utf-8"))
+        out: dict[str, float] = {}
+        for k, v in (data.get("pillar_scores") or {}).items():
+            if isinstance(v, (int, float)):
+                out[str(k).lower()] = float(v)
+        return out
+    except Exception:
+        return {}
 
 
 def _load_all_stories() -> list[tuple[str, dict[str, Any]]]:
@@ -94,15 +152,74 @@ def _count_consecutive_focus_runs(
         else:
             sid = r.get("story_id", "")
             story = stories_by_id.get(sid)
-            if story is not None:
-                is_focus = _matches_topic_focus(story, focus)
-            else:
-                is_focus = _matches_topic_focus({"id": sid}, focus)
+            is_focus = _matches_topic_focus(story if story is not None else {"id": sid}, focus)
         if is_focus:
             count += 1
         else:
             break
     return count
+
+
+def _score_candidate(
+    story: dict[str, Any],
+    source_path: str,
+    recent_runs: list[dict[str, Any]],
+    stories_by_id: dict[str, dict[str, Any]],
+    pillar_scores: dict[str, float],
+    pillar_rotation: bool,
+) -> tuple[float, str, bool]:
+    pillar = _classify_pillar(story)
+    issue_key = _normalize_issue_key(str(story.get("issue", "")))
+    recent_pillars = []
+    recent_issues = set()
+    recent_tokens: set[str] = set()
+    stop = {"secret", "wars", "marvel", "comic", "comics", "vol", "the", "and", "vs", "of", "in", "to", "a"}
+    for r in recent_runs:
+        rs = stories_by_id.get(r.get("story_id", ""), {})
+        rp = r.get("pillar") or _classify_pillar(rs or {"id": r.get("story_id", "")})
+        recent_pillars.append(rp)
+        rik = _normalize_issue_key(str(r.get("issue") or rs.get("issue", "")))
+        if rik:
+            recent_issues.add(rik)
+        for tok in re.findall(r"[a-z]{4,}", str(r.get("story_id", "")).lower()):
+            if tok not in stop:
+                recent_tokens.add(tok)
+
+    score = 0.0
+    # Prefer enriched stories from config/comics_stories.json over legacy batch files
+    if source_path == str(STORIES_CONFIG):
+        score += 4.0
+    if story.get("canon_type"):
+        score += 1.5
+    if story.get("sources"):
+        score += 1.0
+    if story.get("title_variations"):
+        score += 0.5
+
+    # Penalize repeating the exact same issue or very recent pillar
+    cooldown_hit = False
+    if issue_key and issue_key in recent_issues:
+        score -= 6.0
+        cooldown_hit = True
+    if pillar_rotation and recent_pillars:
+        if recent_pillars[-1] == pillar:
+            score -= 5.0
+            cooldown_hit = True
+        elif pillar in recent_pillars[-2:]:
+            score -= 2.5
+
+    # Mild penalty for heavy character/topic overlap with last 2 runs
+    cand_tokens = {
+        tok for tok in re.findall(r"[a-z]{4,}", str(story.get("id", "")).lower()) if tok not in stop
+    }
+    overlap = len(cand_tokens & recent_tokens)
+    score -= min(3.0, overlap * 0.75)
+
+    # Bias gently toward high-performing pillars from real analytics (when available)
+    if pillar.lower() in pillar_scores:
+        score += max(-3.0, min(5.0, pillar_scores[pillar.lower()]))
+
+    return score, pillar, cooldown_hit
 
 
 def pick_next_story(cfg: dict[str, Any]) -> dict[str, Any]:
@@ -119,22 +236,24 @@ def pick_next_story(cfg: dict[str, Any]) -> dict[str, Any]:
             used.add(r["story_id"])
 
     runs = cfg.get("runs", [])
+    marvel_only = bool(cfg.get("marvel_only", False))
+    pillar_rotation = bool(cfg.get("pillar_rotation", True))
+    cooldown_n = int(cfg.get("recent_cooldown_runs", 4) or 4)
     focus = cfg.get("topic_focus") or {}
     focus_name = focus.get("name")
     focus_keywords = focus.get("keywords") or []
-    use_alternation = bool(focus.get("universe_alternation", True))
+    use_alternation = bool(focus.get("universe_alternation", False)) if marvel_only else bool(focus.get("universe_alternation", True))
     priority_only = bool(focus.get("priority_only", False))
     ratio_focus = int(focus.get("ratio_focus") or 0)
     ratio_other = int(focus.get("ratio_other") or 0)
-    other_univ = str(focus.get("other_universe") or "DC").strip().lower()
-
-    # Alternate Marvel / DC based on last run when enabled
-    last_univ = (runs[-1].get("universe", "").lower() if runs else "")
-    want_univ = "dc" if last_univ == "marvel" else "marvel"
+    other_univ = str(focus.get("other_universe") or "").strip().lower()
 
     all_stories = _load_all_stories()
     stories_by_id = {s["id"]: s for _, s in all_stories}
     candidates = [(path, s) for path, s in all_stories if s.get("id") not in used]
+
+    if marvel_only:
+        candidates = [(p, s) for p, s in candidates if str(s.get("universe", "")).lower() == "marvel"]
 
     if focus_keywords:
         focused = [c for c in candidates if _matches_topic_focus(c[1], focus)]
@@ -145,7 +264,7 @@ def pick_next_story(cfg: dict[str, Any]) -> dict[str, Any]:
         other = candidates
         consecutive_focus = 0
 
-    mix_enabled = bool(focus_keywords and ratio_focus > 0 and ratio_other > 0)
+    mix_enabled = bool(not marvel_only and focus_keywords and ratio_focus > 0 and ratio_other > 0 and other_univ)
     mix_label = f"{ratio_focus}:{ratio_other}" if mix_enabled else None
 
     if mix_enabled and consecutive_focus >= ratio_focus:
@@ -157,6 +276,7 @@ def pick_next_story(cfg: dict[str, Any]) -> dict[str, Any]:
                 "story_id": chosen["id"],
                 "universe": chosen.get("universe"),
                 "issue": chosen.get("issue"),
+                "pillar": _classify_pillar(chosen),
                 "topic_focus": None,
                 "slot_type": "other",
                 "mix_ratio": mix_label,
@@ -176,57 +296,68 @@ def pick_next_story(cfg: dict[str, Any]) -> dict[str, Any]:
             "want_universe": other_univ,
         }
 
-    if focused:
-        if use_alternation:
-            preferred = [c for c in focused if c[1].get("universe", "").lower() == want_univ]
-            chosen_path, chosen = preferred[0] if preferred else focused[0]
-        else:
-            chosen_path, chosen = focused[0]
-        out: dict[str, Any] = {
-            "status": "ready",
-            "story_id": chosen["id"],
-            "universe": chosen.get("universe"),
-            "issue": chosen.get("issue"),
+    pool = focused if focused else candidates
+    if not pool:
+        return {
+            "status": "need_new_story",
+            "reason": (
+                "All preset Marvel stories used; generate a new Marvel story JSON in work/ following config/comics_stories.json schema."
+                if marvel_only
+                else "All preset stories used; generate a new Marvel/DC story JSON in work/"
+            ),
             "topic_focus": focus_name,
-            "slot_type": "focus",
-            "focus_remaining": len(focused),
-            "story_json_path": None if chosen_path == str(STORIES_CONFIG) else chosen_path,
-            "runs_completed": len(runs),
-            "max_uploads": None if cfg.get("max_uploads") is None else int(cfg["max_uploads"]),
+            "want_universe": "marvel",
+            "suggested_pillars": cfg.get("topic_pillars", DEFAULT_PILLARS),
         }
-        if mix_enabled:
-            out["mix_ratio"] = mix_label
-            out["consecutive_focus"] = consecutive_focus
-            out["next_other_in"] = max(0, ratio_focus - consecutive_focus)
-        return out
 
-    if focus_keywords and priority_only:
+    if focus_keywords and priority_only and not focused:
         return {
             "status": "need_new_story",
             "reason": f"All preset {focus_name or 'topic_focus'} stories used; generate a new {focus_name or 'focused'} story JSON in work/",
             "topic_focus": focus_name,
             "slot_type": "focus",
-            "mix_ratio": mix_label,
             "want_universe": "marvel",
         }
 
-    if not candidates:
-        return {"status": "need_new_story", "reason": "All preset stories used; generate a new Marvel/DC story JSON in work/", "want_universe": want_univ}
+    if use_alternation and not marvel_only:
+        last_univ = runs[-1].get("universe", "").lower() if runs else ""
+        want_univ = "dc" if last_univ == "marvel" else "marvel"
+        preferred = [c for c in pool if c[1].get("universe", "").lower() == want_univ]
+        if preferred:
+            pool = preferred
 
-    # Prefer matching alternating universe
-    preferred = [c for c in candidates if c[1].get("universe", "").lower() == want_univ]
-    chosen_path, chosen = preferred[0] if preferred else candidates[0]
+    recent_runs = runs[-max(1, cooldown_n):] if runs else []
+    pillar_scores = _load_insights_scores()
+    ranked: list[tuple[float, int, str, dict[str, Any], str, bool]] = []
+    for idx, (path, s) in enumerate(pool):
+        sc, pil, cd_hit = _score_candidate(s, path, recent_runs, stories_by_id, pillar_scores, pillar_rotation)
+        ranked.append((sc, -idx, path, s, pil, cd_hit))
+    ranked.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    best_score, _, chosen_path, chosen, chosen_pillar, cooldown_hit = ranked[0]
 
-    # If chosen came from comics_stories.json, pass --story <id>; if standalone file, pass --story-json <path>
-    return {
+    out: dict[str, Any] = {
         "status": "ready",
         "story_id": chosen["id"],
         "universe": chosen.get("universe"),
         "issue": chosen.get("issue"),
+        "pillar": chosen_pillar,
+        "canon_type": chosen.get("canon_type"),
+        "topic_focus": focus_name if focused else None,
+        "slot_type": "focus" if focused else "marvel",
+        "marvel_only": marvel_only,
+        "cooldown_avoided": not cooldown_hit,
+        "selection_score": round(best_score, 2),
+        "focus_remaining": len(focused),
+        "marvel_remaining": len(candidates) if marvel_only else sum(1 for _, s in candidates if str(s.get("universe", "")).lower() == "marvel"),
         "story_json_path": None if chosen_path == str(STORIES_CONFIG) else chosen_path,
         "runs_completed": len(runs),
         "max_uploads": None if cfg.get("max_uploads") is None else int(cfg["max_uploads"]),
     }
+    if mix_enabled:
+        out["mix_ratio"] = mix_label
+        out["consecutive_focus"] = consecutive_focus
+        out["next_other_in"] = max(0, ratio_focus - consecutive_focus)
+    return out
 
 
 def record_upload(cfg: dict[str, Any], meta_path: Path) -> dict[str, Any]:
@@ -258,6 +389,11 @@ def record_upload(cfg: dict[str, Any], meta_path: Path) -> dict[str, Any]:
         "job_id": job_id,
         "story_id": meta["story_id"],
         "universe": meta.get("universe"),
+        "issue": meta.get("issue"),
+        "pillar": meta.get("pillar") or _classify_pillar(probe),
+        "canon_type": meta.get("canon_type") or probe.get("canon_type"),
+        "visual_preset": meta.get("visual_preset") or probe.get("visual_preset"),
+        "bgm_mood": meta.get("bgm_mood") or probe.get("bgm_mood"),
         "topic_focus": matched_topic,
         "video_id": video_id,
         "shorts_url": up.get("shorts_url"),
@@ -286,11 +422,13 @@ def main() -> None:
         print(json.dumps({
             "campaign_id": cfg.get("campaign_id"),
             "active": active,
+            "marvel_only": bool(cfg.get("marvel_only", False)),
             "status": reason,
             "continuous": cfg.get("max_uploads") is None and not cfg.get("end_at"),
             "runs_completed": len(cfg.get("runs", [])),
             "max_uploads": cfg.get("max_uploads"),
             "end_at": cfg.get("end_at"),
+            "topic_pillars": cfg.get("topic_pillars", DEFAULT_PILLARS),
         }, indent=2))
 
 

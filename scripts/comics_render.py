@@ -211,12 +211,28 @@ def render_shock_thumbnail(
         out_vertical_jpg.parent.mkdir(parents=True, exist_ok=True)
         vert.save(out_vertical_jpg, quality=95)
 
-        # 2. Clean 1280x720 landscape thumbnail (upper-third focal crop so faces/torso stay framed)
+        # 2. Clean 1280x720 landscape thumbnail (edge-density focal crop biased slightly upward for faces)
         tw, th = 1280, 720
         sc_l = max(tw / img.width, th / img.height)
         land = img.resize((int(img.width * sc_l), int(img.height * sc_l)), Image.Resampling.LANCZOS)
         lx = (land.width - tw) // 2
-        ly = max(0, min(land.height - th, int((land.height - th) * 0.24)))
+        slack_y = max(0, land.height - th)
+        if slack_y > 0:
+            gray = np.asarray(land.convert("L"), dtype=np.float32)
+            row_energy = np.abs(np.diff(gray, axis=1)).mean(axis=1) + np.abs(np.diff(gray, axis=0, prepend=gray[:1])).mean(axis=1)
+            best_ly = int(slack_y * 0.20)
+            best_score = -1.0
+            for frac in (0.08, 0.16, 0.24, 0.34, 0.45):
+                cand_y = min(slack_y, int(slack_y * frac))
+                band = row_energy[cand_y:cand_y + th]
+                # Slight preference for upper third where faces/heads usually appear
+                score = float(band.mean()) * (1.06 - 0.18 * frac)
+                if score > best_score:
+                    best_score = score
+                    best_ly = cand_y
+            ly = best_ly
+        else:
+            ly = 0
         land = land.crop((lx, ly, lx + tw, ly + th))
         out_landscape_jpg.parent.mkdir(parents=True, exist_ok=True)
         land.save(out_landscape_jpg, quality=95)

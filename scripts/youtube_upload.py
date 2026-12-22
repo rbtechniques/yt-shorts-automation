@@ -22,6 +22,11 @@ TOKEN_FILE = CONFIG_DIR / "token.json"
 UPLOAD_HISTORY = ROOT / "output" / "upload_history.json"
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+ANALYTICS_SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube.readonly",
+    "https://www.googleapis.com/auth/yt-analytics.readonly",
+]
 
 
 def _decode_secret_env(var_name: str) -> str | None:
@@ -64,13 +69,15 @@ def _sanitize_tags(tags: list[str]) -> list[str]:
 def _load_creds_safe() -> Credentials | None:
     if TOKEN_FILE.exists():
         try:
-            return Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
+            info = json.loads(TOKEN_FILE.read_text(encoding="utf-8"))
+            return Credentials.from_authorized_user_info(info, info.get("scopes") or SCOPES)
         except Exception as exc:
             print(f"WARN: Failed to read {TOKEN_FILE}: {exc}; trying YOUTUBE_TOKEN_JSON.", file=sys.stderr, flush=True)
     token_env = _decode_secret_env("YOUTUBE_TOKEN_JSON")
     if token_env:
         try:
-            return Credentials.from_authorized_user_info(json.loads(token_env), SCOPES)
+            info = json.loads(token_env)
+            return Credentials.from_authorized_user_info(info, info.get("scopes") or SCOPES)
         except Exception as exc:
             print(f"WARN: Failed to parse YOUTUBE_TOKEN_JSON: {exc}", file=sys.stderr, flush=True)
     return None
@@ -95,7 +102,11 @@ def _wait_for_dns(host: str, max_wait: float = 30.0) -> None:
             time.sleep(2.0)
 
 
-def get_credentials(allow_interactive: bool = False, force_reauth: bool = False) -> Credentials:
+def get_credentials(
+    allow_interactive: bool = False,
+    force_reauth: bool = False,
+    include_analytics_scopes: bool = False,
+) -> Credentials:
     import time
 
     creds = None if force_reauth else _load_creds_safe()
@@ -160,7 +171,8 @@ def get_credentials(allow_interactive: bool = False, force_reauth: bool = False)
                 "(enable YouTube Data API v3) and save it to config/client_secret.json."
             )
 
-    flow = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRET), SCOPES)
+    scopes = ANALYTICS_SCOPES if include_analytics_scopes else SCOPES
+    flow = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRET), scopes)
     creds = flow.run_local_server(port=0, prompt="select_account consent")
     _atomic_write_text(TOKEN_FILE, creds.to_json(), mode=0o600)
     return creds
@@ -337,6 +349,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--auth-only", action="store_true", help="Run interactive OAuth browser consent flow (always prompts to choose channel)")
     parser.add_argument("--switch-channel", action="store_true", help="Re-authenticate and switch the authorized YouTube channel")
+    parser.add_argument("--analytics-scopes", action="store_true", help="Include read-only YouTube Analytics scopes during OAuth consent")
     parser.add_argument("--video", help="MP4 path to upload")
     parser.add_argument("--title", default="Funny Viral Moment #shorts")
     parser.add_argument("--description", default="#shorts #comedy #viral")
@@ -348,8 +361,21 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     if args.auth_only or args.switch_channel:
-        get_credentials(allow_interactive=True, force_reauth=True)
-        print(json.dumps({"status": "authenticated", "token_file": str(TOKEN_FILE)}, indent=2))
+        get_credentials(
+            allow_interactive=True,
+            force_reauth=True,
+            include_analytics_scopes=args.analytics_scopes,
+        )
+        print(
+            json.dumps(
+                {
+                    "status": "authenticated",
+                    "token_file": str(TOKEN_FILE),
+                    "analytics_scopes": bool(args.analytics_scopes),
+                },
+                indent=2,
+            )
+        )
         sys.exit(0)
 
     if not args.video:

@@ -175,6 +175,118 @@ def make_comic_bgm(dur: float = 16.0) -> np.ndarray:
     return _norm(mix, 0.68)
 
 
+def make_cosmic_tension(dur: float = 16.0) -> np.ndarray:
+    """Wide cosmic minor pad + shimmering fifths + slow deep pulse (108 BPM)."""
+    t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+    beat = 60.0 / 108.0
+    bar = 4.0
+    chords = [
+        (130.81, 155.56, 196.00),  # Cm
+        (103.83, 130.81, 155.56),  # Ab
+        (116.54, 146.83, 174.61),  # Bb
+        (98.00, 116.54, 146.83),   # Gm
+    ]
+    mix = np.zeros_like(t)
+    for b_idx in range(int(dur / bar)):
+        c = chords[b_idx % len(chords)]
+        s = int(b_idx * bar * SR)
+        e = min(len(t), int((b_idx + 1) * bar * SR))
+        lt = t[s:e] - t[s]
+        env = np.ones(len(lt), dtype=np.float64)
+        fade = min(int(0.18 * SR), len(lt) // 4)
+        env[:fade] = np.linspace(0, 1, fade)
+        env[-fade:] = np.linspace(1, 0, fade)
+        pad = sum(
+            0.35 * np.sin(2 * np.pi * f * lt)
+            + 0.16 * np.sin(2 * np.pi * (f * 2.003) * lt)
+            + 0.08 * np.sin(2 * np.pi * (f * 3.0) * lt)
+            for f in c
+        )
+        shimmer = 0.12 * np.sin(2 * np.pi * (c[2] * 4.0) * lt) * (0.5 + 0.5 * np.sin(2 * np.pi * 1.2 * lt))
+        sub = 0.42 * np.sin(2 * np.pi * (c[0] * 0.5) * lt)
+        mix[s:e] += (pad + shimmer + sub) * env * 0.34
+    for bi in range(int(dur / beat)):
+        pos = int(bi * beat * SR)
+        if bi % 2 == 0:
+            klen = min(int(0.22 * SR), len(t) - pos)
+            kt = np.arange(klen) / SR
+            kf = np.linspace(84, 34, klen)
+            mix[pos:pos + klen] += np.sin(2 * np.pi * np.cumsum(kf) / SR) * np.exp(-kt * 11.0) * 0.30
+    fade_e = int(0.05 * SR)
+    mix[:fade_e] *= np.linspace(0, 1, fade_e)
+    mix[-fade_e:] *= np.linspace(1, 0, fade_e)
+    return _norm(mix, 0.66)
+
+
+def make_doom_orchestral(dur: float = 16.0) -> np.ndarray:
+    """Heavy orchestral D-minor brass/organ chord bed + slow war drums (92 BPM)."""
+    t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+    beat = 60.0 / 92.0
+    bar = 4.0
+    chords = [
+        (73.42, 110.00, 146.83, 174.61),  # Dm low heavy
+        (69.30, 103.83, 138.59, 174.61),  # tense diminished pull
+        (65.41, 98.00, 130.81, 155.56),   # Cm ominous
+        (55.00, 82.41, 110.00, 138.59),   # A dominant
+    ]
+    mix = np.zeros_like(t)
+    for b_idx in range(int(dur / bar)):
+        c = chords[b_idx % len(chords)]
+        s = int(b_idx * bar * SR)
+        e = min(len(t), int((b_idx + 1) * bar * SR))
+        lt = t[s:e] - t[s]
+        env = np.ones(len(lt), dtype=np.float64)
+        fade = min(int(0.15 * SR), len(lt) // 4)
+        env[:fade] = np.linspace(0, 1, fade)
+        env[-fade:] = np.linspace(1, 0, fade)
+        brass = sum(
+            (0.45 * np.sin(2 * np.pi * f * lt) + 0.22 * np.sin(2 * np.pi * 2 * f * lt) + 0.12 * np.sin(2 * np.pi * 3 * f * lt))
+            for f in c
+        )
+        swell = 0.72 + 0.28 * np.sin(2 * np.pi * 0.25 * lt)
+        mix[s:e] += brass * env * swell * 0.24
+    # Slow war drum hits
+    for bi in range(int(dur / beat)):
+        pos = int(bi * beat * SR)
+        if bi % 4 in (0, 2):
+            klen = min(int(0.28 * SR), len(t) - pos)
+            kt = np.arange(klen) / SR
+            kf = np.linspace(110 if bi % 4 == 0 else 88, 32, klen)
+            rng = np.random.default_rng(900 + bi)
+            thump = np.sin(2 * np.pi * np.cumsum(kf) / SR) * np.exp(-kt * 9.0)
+            snap = rng.normal(0, 0.22, klen) * np.exp(-kt * 32.0)
+            mix[pos:pos + klen] += (thump + snap) * 0.42
+    fade_e = int(0.05 * SR)
+    mix[:fade_e] *= np.linspace(0, 1, fade_e)
+    mix[-fade_e:] *= np.linspace(1, 0, fade_e)
+    return _norm(mix, 0.68)
+
+
+def make_lore_mystery(dur: float = 16.0) -> np.ndarray:
+    """Intriguing minor-9th plucked arpeggio + soft tick for hidden-lore & theory Shorts (114 BPM)."""
+    t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+    beat = 60.0 / 114.0
+    step = beat * 0.5
+    pattern = [220.00, 261.63, 329.63, 392.00, 246.94, 329.63, 293.66, 392.00]
+    mix = 0.24 * np.sin(2 * np.pi * 55.0 * t) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.3 * t))
+    for i in range(int(dur / step)):
+        pos = int(i * step * SR)
+        nlen = min(int(0.36 * SR), len(t) - pos)
+        nt = np.arange(nlen) / SR
+        f = pattern[i % len(pattern)]
+        pluck = (np.sin(2 * np.pi * f * nt) + 0.28 * np.sin(2 * np.pi * f * 2.0 * nt)) * np.exp(-nt * 7.8)
+        pluck *= (1.0 - np.exp(-nt * 140.0))
+        mix[pos:pos + nlen] += pluck * 0.25
+        if i % 2 == 1:
+            tlen = min(int(0.024 * SR), len(t) - pos)
+            tt = np.arange(tlen) / SR
+            mix[pos:pos + tlen] += np.sin(2 * np.pi * 2200 * tt) * np.exp(-tt * 150.0) * 0.14
+    fade_e = int(0.05 * SR)
+    mix[:fade_e] *= np.linspace(0, 1, fade_e)
+    mix[-fade_e:] *= np.linspace(1, 0, fade_e)
+    return _norm(mix, 0.64)
+
+
 def ensure_comic_sfx() -> dict[str, str]:
     SFX_DIR.mkdir(parents=True, exist_ok=True)
     builders = {
@@ -183,6 +295,9 @@ def ensure_comic_sfx() -> dict[str, str]:
         "glitch_sting": make_glitch_sting,
         "tension_bed": make_tension_bed,
         "comic_bgm": make_comic_bgm,
+        "cosmic_tension": make_cosmic_tension,
+        "doom_orchestral": make_doom_orchestral,
+        "lore_mystery": make_lore_mystery,
     }
     out = {}
     for name, fn in builders.items():

@@ -59,9 +59,87 @@ PROPER_NOUN_FIXES = {
     "metropolis": "Metropolis",
     "asgard": "Asgard",
     "mjolnir": "Mjolnir",
+    "jarnbjorn": "Jarnbjorn",
     "kryptonite": "Kryptonite",
     "dionesium": "Dionesium",
     "lazarus": "Lazarus",
+    "beyonders": "Beyonders",
+    "beyonder": "Beyonder",
+    "battleworld": "Battleworld",
+    "incursion": "Incursion",
+    "incursions": "Incursions",
+    "doom": "Doom",
+    "doomgard": "Doomgard",
+    "doomsday": "Doomsday",
+    "odinson": "Odinson",
+    "valhalla": "Valhalla",
+    "hyperion": "Hyperion",
+    "namor": "Namor",
+    "wakanda": "Wakanda",
+    "kang": "Kang",
+    "loki": "Loki",
+    "xmen": "X-Men",
+    "magneto": "Magneto",
+    "celestials": "Celestials",
+    "celestial": "Celestial",
+    "tribunal": "Tribunal",
+    "multiverse": "Multiverse",
+    "illuminati": "Illuminati",
+    "avengers": "Avengers",
+    "franklin": "Franklin",
+    "valeria": "Valeria",
+    "rabum": "Rabum",
+    "alal": "Alal",
+    "sentry": "Sentry",
+    "punisher": "Punisher",
+    "kingpin": "Kingpin",
+    "modok": "MODOK",
+    "groot": "Groot",
+    "starlord": "Star-Lord",
+    "quill": "Quill",
+    "deadlands": "Deadlands",
+    "latveria": "Latveria",
+}
+
+SHOCK_WORDS = {
+    "KILL", "KILLED", "DEAD", "DEATH", "RIP", "RIPPED", "TORE", "SNAP", "SNAPPED",
+    "CHEST", "HEART", "BLOOD", "ERASE", "ERASED", "BURN", "BURNED", "BURNING",
+    "WIPED", "CRUSHED", "SHATTERED", "DESTROYED", "EXPLODED", "MURDER", "MURDERED",
+    "EXECUTED", "GOD", "GODS", "MONSTER", "OMNIPOTENT", "SECRET", "TWIST",
+    "DOOM", "BEYONDERS", "THANOS", "GALACTUS", "TRIBUNAL", "NEVER", "FOREVER",
+    "ALONE", "BETRAYED", "REBELLION", "WAR", "SUICIDE", "DUST", "VAPORIZED",
+    "TOOTHPICK", "CHEESEBURGER", "BOMB", "DETONATED", "FORBIDDEN", "WORTHY",
+}
+
+VISUAL_PRESETS: dict[str, dict[str, Any]] = {
+    "crimson_clash": {
+        "borders": [[255, 42, 42], [255, 130, 30], [255, 32, 65], [255, 215, 0]],
+        "bg_tint": (14, 6, 8),
+        "bg_blend": 0.72,
+        "transition": "smoothleft",
+        "accent_ass": "&H003838FF&",
+    },
+    "cosmic_void": {
+        "borders": [[85, 200, 255], [140, 85, 255], [255, 80, 140], [0, 235, 255]],
+        "bg_tint": (6, 8, 18),
+        "bg_blend": 0.74,
+        "transition": "wipeleft",
+        "accent_ass": "&H00FF9638&",
+    },
+    "doom_obsidian": {
+        "borders": [[55, 215, 115], [160, 180, 195], [40, 235, 120], [240, 205, 80]],
+        "bg_tint": (6, 12, 9),
+        "bg_blend": 0.76,
+        "transition": "fadeblack",
+        "accent_ass": "&H0055FF66&",
+    },
+    "golden_legacy": {
+        "borders": [[255, 205, 55], [255, 135, 35], [255, 225, 95], [255, 90, 45]],
+        "bg_tint": (14, 10, 5),
+        "bg_blend": 0.70,
+        "transition": "circleopen",
+        "accent_ass": "&H003088FF&",
+    },
 }
 
 
@@ -223,10 +301,62 @@ def prepare_story_panels(storyboard: dict[str, Any], work_dir: Path) -> dict[str
     return cleaned_map
 
 
+def _apply_focal_crop(panel: Image.Image, focal: str) -> Image.Image:
+    """Create distinct framing crops when a panel is reused across narrative acts."""
+    if not focal or focal == "full":
+        return panel
+    w, h = panel.size
+    if w < 320 or h < 260:
+        return panel
+    if focal == "upper":
+        return panel.crop((0, 0, w, int(h * 0.68)))
+    if focal == "close_center":
+        return panel.crop((int(w * 0.12), int(h * 0.08), int(w * 0.88), int(h * 0.76)))
+    if focal == "left":
+        return panel.crop((0, int(h * 0.04), int(w * 0.74), int(h * 0.88)))
+    if focal == "right":
+        return panel.crop((int(w * 0.26), int(h * 0.04), w, int(h * 0.88)))
+    return panel
+
+
+def _apply_hook_effects(panel: Image.Image, *, redact: bool = False, arrow: bool = False) -> Image.Image:
+    """Apply optional redaction censor zone and high-CTR pointer arrow on hook shots."""
+    if not redact and not arrow:
+        return panel
+    fg = panel.copy().convert("RGB")
+    pw, ph = fg.size
+    fd = ImageDraw.Draw(fg)
+    if redact:
+        rx0, ry0 = int(pw * 0.24), int(ph * 0.28)
+        rx1, ry1 = int(pw * 0.76), int(ph * 0.68)
+        roi = fg.crop((rx0, ry0, rx1, ry1))
+        pix = roi.resize((max(8, (rx1 - rx0) // 16), max(8, (ry1 - ry0) // 16)), Image.Resampling.BILINEAR)
+        pix = pix.resize((rx1 - rx0, ry1 - ry0), Image.Resampling.NEAREST)
+        fg.paste(pix, (rx0, ry0))
+        fd.rectangle([rx0, ry0, rx1, ry1], outline=(255, 40, 40), width=max(4, pw // 140))
+        tag_f = _font(FONT_IMPACT, max(28, pw // 14))
+        txt = "SPOILER"
+        tb = fd.textbbox((0, 0), txt, font=tag_f)
+        tw, th = tb[2] - tb[0], tb[3] - tb[1]
+        cx, cy = (rx0 + rx1) // 2, (ry0 + ry1) // 2
+        fd.rectangle([cx - tw // 2 - 14, cy - th // 2 - 8, cx + tw // 2 + 14, cy + th // 2 + 10], fill=(220, 18, 25))
+        fd.text((cx - tw // 2, cy - th // 2 - 2), txt, font=tag_f, fill=(255, 255, 255))
+    if arrow:
+        tx, ty = int(pw * 0.44), int(ph * 0.34)
+        ax0, ay0 = int(pw * 0.14), int(ph * 0.12)
+        fd.line([(ax0, ay0), (tx, ty)], fill=(255, 35, 35), width=max(8, pw // 75))
+        ang = math.atan2(ty - ay0, tx - ax0)
+        ah = max(24, pw // 28)
+        p1 = (tx - ah * math.cos(ang - 0.55), ty - ah * math.sin(ang - 0.55))
+        p2 = (tx - ah * math.cos(ang + 0.55), ty - ah * math.sin(ang + 0.55))
+        fd.polygon([(tx, ty), p1, p2], fill=(255, 35, 35))
+    return fg
+
+
 def _render_ui_overlays(storyboard: dict[str, Any], ui_dir: Path) -> tuple[Path | None, Path, list[tuple[Path, float, float]], Path]:
     ui_dir.mkdir(parents=True, exist_ok=True)
-    font_bold = _font(FONT_IMPACT, 50)
     font_small = _font(FONT_ARIAL_BOLD, 25)
+    font_badge = _font(FONT_ARIAL_BOLD, 19)
     font_pill = _font(FONT_ARIAL_BOLD, 29)
 
     # 1. Hook banner
@@ -236,10 +366,9 @@ def _render_ui_overlays(storyboard: dict[str, Any], ui_dir: Path) -> tuple[Path 
         hook_im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(hook_im)
         txt = str(hb["text"]).upper()
-        # Shrink slightly if very long
-        fs = 50
+        fs = 48
         f = _font(FONT_IMPACT, fs)
-        while d.textbbox((0, 0), txt, font=f)[2] > 940 and fs > 34:
+        while d.textbbox((0, 0), txt, font=f)[2] > 940 and fs > 32:
             fs -= 2
             f = _font(FONT_IMPACT, fs)
         bbox = d.textbbox((0, 0), txt, font=f)
@@ -258,7 +387,7 @@ def _render_ui_overlays(storyboard: dict[str, Any], ui_dir: Path) -> tuple[Path 
     # 2. CTA banner for loop phase
     cta_im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(cta_im)
-    ctxt = "DROP YOUR TAKE IN THE COMMENTS"
+    ctxt = str(storyboard.get("cta_banner_text") or "DROP YOUR TAKE IN THE COMMENTS").upper()
     bbox = d.textbbox((0, 0), ctxt, font=font_pill)
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
     bx = (W - tw) // 2
@@ -271,9 +400,10 @@ def _render_ui_overlays(storyboard: dict[str, Any], ui_dir: Path) -> tuple[Path 
     cta_png = ui_dir / "cta_banner.png"
     cta_im.save(cta_png)
 
-    # 3. Phase pills
+    # 3. Phase pills + optional canon status badge
     phase_overlays: list[tuple[Path, float, float]] = []
     issue_txt = str(storyboard.get("issue", "")).upper()
+    canon_label = str(storyboard.get("canon_label", "")).upper().strip()
     for idx, ph in enumerate(storyboard.get("phases", [])):
         rgb = tuple(ph.get("rgb", [255, 55, 55]))
         label = str(ph.get("label", "")).upper()
@@ -282,12 +412,19 @@ def _render_ui_overlays(storyboard: dict[str, Any], ui_dir: Path) -> tuple[Path 
         if issue_txt:
             ib = pd.textbbox((0, 0), issue_txt, font=font_small)
             iw = ib[2] - ib[0]
-            pd.text(((W - iw) // 2, 138), issue_txt, font=font_small,
-                    fill=(220, 225, 235, 220), stroke_width=2, stroke_fill=(0, 0, 0, 200))
+            pd.text(((W - iw) // 2, 134), issue_txt, font=font_small,
+                    fill=(220, 225, 235, 225), stroke_width=2, stroke_fill=(0, 0, 0, 200))
+        if canon_label:
+            cb = pd.textbbox((0, 0), canon_label, font=font_badge)
+            cw = cb[2] - cb[0]
+            cx = (W - cw) // 2
+            badge_bg = (145, 78, 12, 220) if "THEORY" in canon_label else (22, 72, 122, 220)
+            pd.rounded_rectangle([cx - 12, 236, cx + cw + 12, 265], radius=10, fill=badge_bg)
+            pd.text((cx, 240), canon_label, font=font_badge, fill=(255, 255, 255, 245))
         pb = pd.textbbox((0, 0), label, font=font_pill)
         pw, ph_h = pb[2] - pb[0], pb[3] - pb[1]
         px = (W - pw) // 2
-        py = 178
+        py = 176
         pd.rounded_rectangle(
             [px - 22, py - 8, px + pw + 22, py + ph_h + 10],
             radius=20, fill=(12, 14, 20, 210), outline=(*rgb, 255), width=3
@@ -312,6 +449,8 @@ def _build_frame_card(
     border_rgb: tuple[int, int, int],
     card_prefix: Path,
     box: tuple[int, int],
+    bg_tint: tuple[int, int, int] = (8, 10, 14),
+    bg_blend: float = 0.72,
 ) -> tuple[Path, Path, tuple[int, int, int, int]]:
     with Image.open(panel_path) as im:
         panel = im.convert("RGB")
@@ -321,8 +460,8 @@ def _build_frame_card(
     left = (bg.width - W) // 2
     top = (bg.height - H) // 2
     bg = bg.crop((left, top, left + W, top + H)).filter(ImageFilter.GaussianBlur(radius=30))
-    dark = Image.new("RGB", (W, H), (8, 10, 14))
-    bg = Image.blend(bg, dark, 0.72)
+    dark = Image.new("RGB", (W, H), bg_tint)
+    bg = Image.blend(bg, dark, bg_blend)
 
     fw, fh = box
     fx = (W - fw) // 2
@@ -366,20 +505,47 @@ def _render_segment(
     bloom: bool,
     chromatic: bool,
     seg_dir: Path,
+    theme: dict[str, Any] | None = None,
 ) -> Path:
     dur = max(0.25, float(shot["duration"]))
     n_frames = max(1, int(round(dur * FPS)))
-    panel_p = Path(shot["panel"])
-    border_rgb = tuple(int(c) for c in shot.get("border_rgb", [255, 55, 55]))
-    box = _choose_box_for_panel(panel_p)
+    raw_panel_p = Path(shot["panel"])
+    full_bleed = bool(shot.get("full_bleed", False))
+    focal = str(shot.get("focal_crop", "full"))
+    redact = bool(shot.get("redact", False))
+    arrow = bool(shot.get("arrow", False))
 
-    bg_png, bezel_png, (fx, fy, fw, fh) = _build_frame_card(
-        panel_p, border_rgb, seg_dir / f"card_{idx:02d}", box
-    )
+    # Prepare derived panel image when focal crop or hook effects are requested
+    panel_p = raw_panel_p
+    if (focal and focal != "full") or redact or arrow:
+        with Image.open(raw_panel_p) as im:
+            derived = im.convert("RGB")
+        if focal and focal != "full" and not full_bleed:
+            derived = _apply_focal_crop(derived, focal)
+        if redact or arrow:
+            derived = _apply_hook_effects(derived, redact=redact, arrow=arrow)
+        panel_p = seg_dir / f"panel_fx_{idx:02d}.png"
+        derived.save(panel_p)
+
+    border_rgb = tuple(int(c) for c in shot.get("border_rgb", [255, 55, 55]))
+    bg_tint = tuple(theme["bg_tint"]) if theme else (8, 10, 14)
+    bg_blend = float(theme["bg_blend"]) if theme else 0.72
+
+    if full_bleed:
+        fx, fy, fw, fh = 0, 0, W, H
+        bg_png = seg_dir / f"card_{idx:02d}_bg.png"
+        bezel_png = seg_dir / f"card_{idx:02d}_bezel.png"
+        Image.new("RGB", (W, H), bg_tint).save(bg_png)
+        Image.new("RGBA", (W, H), (0, 0, 0, 0)).save(bezel_png)
+    else:
+        box = _choose_box_for_panel(panel_p)
+        bg_png, bezel_png, (fx, fy, fw, fh) = _build_frame_card(
+            panel_p, border_rgb, seg_dir / f"card_{idx:02d}", box, bg_tint=bg_tint, bg_blend=bg_blend
+        )
 
     with Image.open(panel_p) as im:
         sw, sh = im.size
-    cover_scale = max(fw / sw, fh / sh) * 1.18
+    cover_scale = max(fw / sw, fh / sh) * (1.06 if full_bleed else 1.18)
     cw = int(math.ceil(sw * cover_scale / 2) * 2)
     ch = int(math.ceil(sh * cover_scale / 2) * 2)
 
@@ -525,12 +691,14 @@ def _build_master_audio(storyboard: dict[str, Any], total_dur: float, work_dir: 
     bgm_path = Path(music_spec["path"]) if music_spec.get("path") else None
     pre_norm = work_dir / "pre_norm.wav"
     if bgm_path and bgm_path.exists():
+        m_gain = max(0.18, min(0.65, float(music_spec.get("gain", 0.42))))
+        m_duck_w = max(0.25, min(0.85, float(music_spec.get("duck_gain", 0.22)) / max(0.01, m_gain) * 0.72))
         mix_fc = (
             f"[0:a]asplit=2[voice][sc];"
             f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,aloop=loop=-1:size=2400000,"
-            f"atrim=0:{total_dur:.4f},afade=t=in:st=0:d=0.5,afade=t=out:st={max(0.0, total_dur - 1.0):.3f}:d=1.0,volume=0.45[music];"
+            f"atrim=0:{total_dur:.4f},afade=t=in:st=0:d=0.5,afade=t=out:st={max(0.0, total_dur - 1.0):.3f}:d=1.0,volume={m_gain:.3f}[music];"
             f"[music][sc]sidechaincompress=threshold=0.025:ratio=6:attack=60:release=350[ducked];"
-            f"[voice][ducked][2:a]amix=inputs=3:weights=1.0 0.65 0.78:normalize=0[out]"
+            f"[voice][ducked][2:a]amix=inputs=3:weights=1.0 {m_duck_w:.3f} 0.78:normalize=0[out]"
         )
         _run([
             "ffmpeg", "-y", "-v", "error",
@@ -577,7 +745,7 @@ def _build_master_audio(storyboard: dict[str, Any], total_dur: float, work_dir: 
     return master_wav
 
 
-def _generate_ass_subtitles(storyboard: dict[str, Any], out_ass: Path) -> Path:
+def _generate_ass_subtitles(storyboard: dict[str, Any], out_ass: Path, accent_ass: str = "&H003838FF&") -> Path:
     def fmt_t(t: float) -> str:
         h = int(t // 3600)
         m = int((t % 3600) // 60)
@@ -615,17 +783,22 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         chunks = []
         for w in words:
             txt = str(w["word"]).strip()
+            clean_upper = ""
             m_tok = re.match(r"^([^A-Za-z0-9]*)([A-Za-z0-9'-]+)([^A-Za-z0-9]*)$", txt)
             if m_tok:
                 lead, core, trail = m_tok.groups()
                 low = re.sub(r"[^a-z]", "", core.lower())
                 if low in PROPER_NOUN_FIXES and PROPER_NOUN_FIXES[low]:
                     txt = f"{lead}{PROPER_NOUN_FIXES[low]}{trail}"
+                clean_upper = re.sub(r"[^A-Z]", "", core.upper())
             txt = txt.upper()
             if not txt:
                 continue
             dur_cs = max(8, int(round((float(w["end"]) - float(w["start"])) * 100)))
-            chunks.append(f"{{\\kf{dur_cs}}}{txt}")
+            if clean_upper in SHOCK_WORDS:
+                chunks.append(f"{{\\1c{accent_ass}\\kf{dur_cs}}}{txt}{{\\1c&H0018D8FF&}}")
+            else:
+                chunks.append(f"{{\\kf{dur_cs}}}{txt}")
         if not chunks:
             continue
         lines.append(f"Dialogue: 0,{fmt_t(start)},{fmt_t(end)},Social,,0,0,0,,{' '.join(chunks)}\n")
@@ -635,12 +808,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 def render_ultimate_storyboard(storyboard: dict[str, Any], out_mp4: Path, work_dir: Path) -> Path:
-    """Render storyboard with Ultimate Video Editor pipeline (3-act grades, xfade, bloom, sidechain + loudnorm, ASS)."""
+    """Render storyboard with Ultimate Video Editor pipeline (theme presets, 3-act grades, xfade, bloom, sidechain + loudnorm, ASS)."""
     work_dir.mkdir(parents=True, exist_ok=True)
     seg_dir = work_dir / "segments"
     ui_dir = work_dir / "ui"
     seg_dir.mkdir(exist_ok=True)
     ui_dir.mkdir(exist_ok=True)
+
+    preset_name = str(storyboard.get("visual_preset") or "crimson_clash")
+    theme = VISUAL_PRESETS.get(preset_name, VISUAL_PRESETS["crimson_clash"])
+    transition = str(storyboard.get("transition") or theme["transition"])
 
     # 1. Clean raw panels (strip YouTube blurred sidebars & split tall/gutter pages)
     prepare_story_panels(storyboard, work_dir)
@@ -681,7 +858,7 @@ def render_ultimate_storyboard(storyboard: dict[str, Any], out_mp4: Path, work_d
         sh_copy = dict(sh)
         if idx == 0:
             sh_copy["flash"] = True
-        seg_p = _render_segment(idx, sh_copy, grade, bloom, chromatic, seg_dir)
+        seg_p = _render_segment(idx, sh_copy, grade, bloom, chromatic, seg_dir, theme=theme)
         seg_paths.append(seg_p)
         t_cur += float(sh["duration"])
 
@@ -691,15 +868,13 @@ def render_ultimate_storyboard(storyboard: dict[str, Any], out_mp4: Path, work_d
         esc = p.as_posix().replace("'", "'\\''")
         return f"file '{esc}'"
 
-    # 3. Assemble timeline with smoothleft xfade between Act 1 -> Act 2 (compensating duration by +0.24s)
+    # 3. Assemble timeline with themed xfade between Act 1 -> Act 2 (preserving exact total_dur)
     if xfade_idx is not None and xfade_idx >= 1 and len(seg_paths) > xfade_idx:
         act1_txt = work_dir / "act1.txt"
         act1_txt.write_text("\n".join(_concat_line(p) for p in seg_paths[:xfade_idx]), encoding="utf-8")
         act1_mp4 = work_dir / "act1.mp4"
         _run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(act1_txt), "-c", "copy", str(act1_mp4)], "concat act1")
 
-        # Extend act1 by 0.24s via tpad clone or xfade at (act1_dur - 0.24) and shift audio?
-        # Even cleaner: xfade at (act1_dur - 0.24) and pad seg[xfade_idx] by 0.24s so total_dur stays exact!
         act1_dur = sum(float(shots[i]["duration"]) for i in range(xfade_idx))
         xf_dur = min(0.24, act1_dur * 0.4)
         s_pad = work_dir / "s_pad.mp4"
@@ -713,10 +888,10 @@ def render_ultimate_storyboard(storyboard: dict[str, Any], out_mp4: Path, work_d
         offset = max(0.05, act1_dur - xf_dur)
         _run([
             "ffmpeg", "-y", "-v", "error", "-i", str(act1_mp4), "-i", str(s_pad),
-            "-filter_complex", f"[0:v][1:v]xfade=transition=smoothleft:duration={xf_dur:.4f}:offset={offset:.4f},format=yuv420p[v]",
+            "-filter_complex", f"[0:v][1:v]xfade=transition={transition}:duration={xf_dur:.4f}:offset={offset:.4f},format=yuv420p[v]",
             "-map", "[v]", "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
             str(act12_mp4)
-        ], "xfade smoothleft Act 1 -> Act 2")
+        ], f"xfade {transition} Act 1 -> Act 2")
         final_list = [act12_mp4] + seg_paths[xfade_idx + 1:]
     else:
         final_list = seg_paths
@@ -731,7 +906,7 @@ def render_ultimate_storyboard(storyboard: dict[str, Any], out_mp4: Path, work_d
 
     # 5. UI overlays + retention progress bar + ASS karaoke captions LAST
     hook_png, cta_png, phase_overlays, pstrip_png = _render_ui_overlays(storyboard, ui_dir)
-    ass_path = _generate_ass_subtitles(storyboard, work_dir / "captions.ass")
+    ass_path = _generate_ass_subtitles(storyboard, work_dir / "captions.ass", accent_ass=str(theme["accent_ass"]))
     ass_esc = str(ass_path).replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
 
     inputs = ["-i", str(base_video)]
