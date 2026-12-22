@@ -103,7 +103,8 @@
     "secret-wars-doom-snaps-cyclops-neck",
     "secret-wars-iron-man-vs-cap-final-incursion",
     "secret-wars-black-panther-infinity-gauntlet",
-    "secret-wars-thor-hyperion-vs-beyonders"
+    "secret-wars-thor-hyperion-vs-beyonders",
+    "secret-wars-1984-hulk-holds-mountain"
   ],
   "used_video_ids": [
     "Svag_l1Y8zw",
@@ -861,6 +862,11 @@
       "job_id": "20261222_130513_secret-wars-thor-hyperion-vs-beyonders",
       "story_id": "secret-wars-thor-hyperion-vs-beyonders",
       "out_mp4": "/home/antigravity/rbtechniques/yt-shorts-automation/output/20261222_130513_secret-wars-thor-hyperion-vs-beyonders.mp4"
+    },
+    {
+      "job_id": "20261222_144722_secret-wars-1984-hulk-holds-mountain",
+      "story_id": "secret-wars-1984-hulk-holds-mountain",
+      "out_mp4": "/home/antigravity/rbtechniques/yt-shorts-automation/output/20261222_144722_secret-wars-1984-hulk-holds-mountain.mp4"
     }
   ]
 }
